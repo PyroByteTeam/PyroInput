@@ -15,8 +15,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private readonly List<ControllerViewModel> _all = [];
     private readonly Stopwatch _steamCheck = Stopwatch.StartNew();
     private readonly Stopwatch _busCheck = Stopwatch.StartNew();
+    private readonly DesktopInputDetector _desktopInput = new();
     private (string Key, object? Arg)? _driverNote;
     private bool _firstTick = true;
+    private bool _desktopWarningClosed; // closed for this run only
 
     /// <summary>Controllers that are actually connected (empty receiver slots are hidden).</summary>
     public ObservableCollection<ControllerViewModel> Controllers { get; } = [];
@@ -33,6 +35,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [ObservableProperty] public partial bool ShowSettings { get; set; }
     /// <summary>The "update in the app or download it" choice is open.</summary>
     [ObservableProperty] public partial bool ShowUpdatePrompt { get; set; }
+    /// <summary>The yellow "Steam's desktop layout is moving the mouse" popup is open.</summary>
+    [ObservableProperty] public partial bool ShowDesktopInputWarning { get; set; }
 
     public AppSettings Settings => AppSettings.Current;
 
@@ -91,6 +95,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         });
         Controllers.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasControllers));
         _manager.Start();
+        Settings.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(AppSettings.WarnDesktopInput) && !Settings.WarnDesktopInput) ShowDesktopInputWarning = false;
+        };
         CheckSteam();
         // Give the initial scan a moment so already-connected controllers don't pop notifications.
         _ = Task.Delay(2500).ContinueWith(_ => _firstTick = false);
@@ -137,6 +145,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             ? Loc.T("NoneFound")
             : Loc.F(listening == 1 ? "ListeningOne" : "ListeningMany", Controllers.Count, listening);
 
+        if (Settings.WarnDesktopInput && !_desktopWarningClosed && !ShowDesktopInputWarning) CheckDesktopInput();
+
         if (_steamCheck.ElapsedMilliseconds > 3000) { _steamCheck.Restart(); CheckSteam(); }
 
         // Picks up a driver installed while the app runs, whether from here or elsewhere.
@@ -161,6 +171,34 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _driverNote = key == null ? null : (key, arg);
         OnPropertyChanged(nameof(DriverNote));
         OnPropertyChanged(nameof(HasDriverNote));
+    }
+
+    /// <summary>Only the 2026 controller has a right thumbstick; the strongest push among them is watched.</summary>
+    private void CheckDesktopInput()
+    {
+        float x = 0, y = 0;
+        foreach (var vm in Controllers)
+        {
+            if (!vm.IsTriton) continue;
+            var (raw, _) = vm.Session.Snapshot();
+            if (raw.RightStickX * raw.RightStickX + raw.RightStickY * raw.RightStickY > x * x + y * y)
+                (x, y) = (raw.RightStickX, raw.RightStickY);
+        }
+        if (_desktopInput.Update(x, y)) ShowDesktopInputWarning = true;
+    }
+
+    [RelayCommand]
+    private void CloseDesktopWarning()
+    {
+        ShowDesktopInputWarning = false;
+        _desktopWarningClosed = true;
+    }
+
+    [RelayCommand]
+    private void MuteDesktopWarning()
+    {
+        ShowDesktopInputWarning = false;
+        Settings.WarnDesktopInput = false;
     }
 
     private void CheckSteam()

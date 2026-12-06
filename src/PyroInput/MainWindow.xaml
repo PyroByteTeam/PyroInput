@@ -262,6 +262,12 @@
                                             <TextBlock Text="{v:Tr FlickerText}" Style="{StaticResource Hint}" FontSize="11" TextWrapping="Wrap" Margin="0,3,0,0" />
                                         </StackPanel>
                                     </Border>
+                                    <CheckBox Style="{StaticResource SettingSwitch}" IsChecked="{Binding Settings.WarnDesktopInput}">
+                                        <StackPanel>
+                                            <TextBlock Text="{v:Tr WarnDesktopInput}" FontSize="12.5" />
+                                            <TextBlock Text="{v:Tr WarnDesktopInputHint}" Style="{StaticResource Hint}" FontSize="11" />
+                                        </StackPanel>
+                                    </CheckBox>
                                     <Grid>
                                         <StackPanel Margin="0,0,220,0">
                                             <TextBlock Text="{v:Tr VirtualDriver}" FontSize="12.5" />
@@ -800,6 +806,46 @@
                             </TabItem>
                         </TabControl>
                     </DockPanel>
+
+                    <!-- Raised when the cursor follows the right stick: Steam's desktop layout is on top of PyroInput -->
+                    <Border VerticalAlignment="Bottom" HorizontalAlignment="Center" MaxWidth="720" Margin="28,0,28,24"
+                            Background="#FFD23F" CornerRadius="10" Padding="18,14"
+                            Visibility="{Binding ShowDesktopInputWarning, Converter={StaticResource BoolVis}}">
+                        <Border.Effect>
+                            <DropShadowEffect BlurRadius="24" ShadowDepth="4" Opacity="0.6" Color="Black" />
+                        </Border.Effect>
+                        <Border.Resources>
+                            <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                <Setter Property="Background" Value="Transparent" />
+                                <Setter Property="BorderBrush" Value="#000000" />
+                                <Setter Property="Foreground" Value="#000000" />
+                            </Style>
+                            <!-- Set through a style so the hover trigger can still swap the text color -->
+                            <Style x:Key="WarnPrimary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                <Setter Property="Background" Value="#000000" />
+                                <Setter Property="BorderBrush" Value="#000000" />
+                                <Setter Property="Foreground" Value="#FFD23F" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                            </Style>
+                        </Border.Resources>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="&#xE7BA;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="20" Foreground="#000000"
+                                       VerticalAlignment="Top" Margin="0,1,14,0" />
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="{v:Tr DesktopInputTitle}" FontSize="14" FontWeight="SemiBold" Foreground="#000000" TextWrapping="Wrap" />
+                                <TextBlock Text="{v:Tr DesktopInputText}" FontSize="11.5" Foreground="#2B2200" TextWrapping="Wrap" Margin="0,4,0,12" />
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <Button Content="{v:Tr DontShowAgain}" Command="{Binding MuteDesktopWarningCommand}" Margin="0,0,8,0" />
+                                    <Button Content="{v:Tr GotIt}" Command="{Binding CloseDesktopWarningCommand}"
+                                            Style="{StaticResource WarnPrimary}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
                 </Grid>
             </Grid>
             <!-- Update choice: install from inside the app, or download the file and do it by hand. The option texts have a fixed width because the theme centers button content. -->

@@ -37,6 +37,8 @@ public sealed partial class AppSettings : ObservableObject
     [ObservableProperty] public partial IdentifyMode IdentifyMode { get; set; } = IdentifyMode.Vibration;
     /// <summary>Tray notification when a controller connects or disconnects.</summary>
     [ObservableProperty] public partial bool NotifyOnConnect { get; set; } = true;
+    /// <summary>Pop up a warning when the right stick also moves the mouse (Steam's desktop layout).</summary>
+    [ObservableProperty] public partial bool WarnDesktopInput { get; set; } = true;
     /// <summary>UI language: "" follows Windows, otherwise "en" or "ru".</summary>
     [ObservableProperty] public partial string Language { get; set; } = "";
     /// <summary>Set once the "still running in the tray" hint has been shown.</summary>

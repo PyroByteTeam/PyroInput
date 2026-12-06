@@ -86,6 +86,16 @@ public static class Strings
         ["FlickerText"] = (
             "Check whether the mouse cursor moves when you use the right thumbstick. If it does, Steam's desktop layout is sending mouse and keyboard input on top of PyroInput. To turn it off: Steam → Settings → Controllers → Show Advanced Settings (bottom of the menu) → Edit Desktop Layout → Edit Layout, then set every section to None for each type of control.",
             "Проверьте, двигается ли курсор мыши, когда вы используете правый стик. Если двигается, раскладка рабочего стола Steam отправляет ввод мыши и клавиатуры поверх PyroInput. Чтобы отключить её: Steam → Настройки → Контроллер → Показать расширенные настройки (внизу меню) → Изменить раскладку рабочего стола → Изменить раскладку, затем выберите «Нет» в каждом разделе для каждого типа управления."),
+        ["WarnDesktopInput"] = ("Warn when the right stick moves the mouse", "Предупреждать, если правый стик двигает мышь"),
+        ["WarnDesktopInputHint"] = (
+            "Shows a popup on the main screen when Steam's desktop layout turns the right thumbstick into a mouse.",
+            "Показывает окно на главном экране, когда раскладка рабочего стола Steam превращает правый стик в мышь."),
+        ["DesktopInputTitle"] = ("Steam is moving your mouse with the right stick", "Steam двигает мышь правым стиком"),
+        ["DesktopInputText"] = (
+            "Steam's desktop layout is sending mouse and keyboard input on top of PyroInput, which makes input flicker or double up in games. To turn it off: Steam → Settings → Controllers → Show Advanced Settings (bottom of the menu) → Edit Desktop Layout → Edit Layout, then set every section to None for each type of control.",
+            "Раскладка рабочего стола Steam отправляет ввод мыши и клавиатуры поверх PyroInput, из-за чего ввод в играх мерцает или дублируется. Чтобы отключить её: Steam → Настройки → Контроллер → Показать расширенные настройки (внизу меню) → Изменить раскладку рабочего стола → Изменить раскладку, затем выберите «Нет» в каждом разделе для каждого типа управления."),
+        ["DontShowAgain"] = ("Don't show again", "Больше не показывать"),
+        ["GotIt"] = ("Got it", "Понятно"),
         ["VirtualDriver"] = ("Virtual controller driver", "Драйвер виртуальных контроллеров"),
         ["Data"] = ("Data", "Данные"),
         ["DataHint"] = (
