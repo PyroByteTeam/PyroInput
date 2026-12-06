@@ -10,7 +10,14 @@ public sealed class VirtualBus : IDisposable
     private ViGEmClient? _client;
 
     public bool IsAvailable => _client != null;
-    public string Status { get; private set; } = "Not initialised";
+    private string? _error;
+    private bool _missing;
+
+    /// <summary>Localized each time it is read, so it follows language changes.</summary>
+    public string Status => _client != null ? Loc.T("BusReady")
+        : _missing ? Loc.T("BusMissing")
+        : _error != null ? Loc.F("BusError", _error)
+        : Loc.T("BusNotInit");
 
     public static VirtualBus Open()
     {
@@ -18,15 +25,14 @@ public sealed class VirtualBus : IDisposable
         try
         {
             bus._client = new ViGEmClient();
-            bus.Status = "ViGEmBus ready";
         }
         catch (Nefarius.ViGEm.Client.Exceptions.VigemBusNotFoundException)
         {
-            bus.Status = "ViGEmBus driver not installed";
+            bus._missing = true;
         }
         catch (Exception e)
         {
-            bus.Status = "ViGEmBus unavailable: " + e.Message;
+            bus._error = e.Message;
         }
         return bus;
     }

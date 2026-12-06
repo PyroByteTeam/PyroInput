@@ -1,0 +1,7 @@
+bin/
+obj/
+.vs/
+*.user
+artifacts/
+docs/
+src/PyroInput.Setup/payload.zip

@@ -17,6 +17,9 @@ public sealed partial class AppSettings : ObservableObject
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string RunValue = "PyroInput";
 
+    // Must be declared before Current: static initializers run in order, and Load() needs it.
+    private static readonly JsonSerializerOptions Json = new() { WriteIndented = true, Converters = { new JsonStringEnumConverter() } };
+
     public static AppSettings Current { get; } = Load();
 
     /// <summary>What the window's close button does.</summary>
@@ -27,6 +30,8 @@ public sealed partial class AppSettings : ObservableObject
     [ObservableProperty] public partial bool EmulateNewControllers { get; set; } = true;
     /// <summary>Tray notification when a controller connects or disconnects.</summary>
     [ObservableProperty] public partial bool NotifyOnConnect { get; set; } = true;
+    /// <summary>UI language: "" follows Windows, otherwise "en" or "ru".</summary>
+    [ObservableProperty] public partial string Language { get; set; } = "";
     /// <summary>Set once the "still running in the tray" hint has been shown.</summary>
     [ObservableProperty] public partial bool TrayHintShown { get; set; }
 
@@ -47,8 +52,6 @@ public sealed partial class AppSettings : ObservableObject
             OnPropertyChanged();
         }
     }
-
-    private static readonly JsonSerializerOptions Json = new() { WriteIndented = true, Converters = { new JsonStringEnumConverter() } };
 
     private static AppSettings Load()
     {

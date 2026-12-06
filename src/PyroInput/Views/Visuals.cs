@@ -143,6 +143,14 @@ public sealed class CurveView : FrameworkElement
 
     private void OnSettingChanged(object? s, PropertyChangedEventArgs e) => InvalidateVisual();
 
+    public CurveView()
+    {
+        // Axis labels are drawn, not bound: redraw them when the language changes.
+        Action redraw = InvalidateVisual;
+        Loaded += (_, _) => Loc.Changed += redraw;
+        Unloaded += (_, _) => Loc.Changed -= redraw;
+    }
+
     private Func<double, double>? Response => Settings switch
     {
         StickSettings s => s.Response,
@@ -166,8 +174,9 @@ public sealed class CurveView : FrameworkElement
         }
         dc.DrawLine(Ink.Ref, plot.BottomLeft, plot.TopRight);
 
-        dc.DrawText(Ink.Text(this, "input →", 10, Ink.Muted), new Point(plot.Right - 38, plot.Bottom + 4));
-        var outLbl = Ink.Text(this, "output →", 10, Ink.Muted);
+        var inLbl = Ink.Text(this, Loc.T("CurveInput"), 10, Ink.Muted);
+        dc.DrawText(inLbl, new Point(plot.Right - inLbl.Width - 2, plot.Bottom + 4));
+        var outLbl = Ink.Text(this, Loc.T("CurveOutput"), 10, Ink.Muted);
         dc.PushTransform(new RotateTransform(-90, 6, plot.Bottom));
         dc.DrawText(outLbl, new Point(6 + 0, plot.Bottom - 2));
         dc.Pop();

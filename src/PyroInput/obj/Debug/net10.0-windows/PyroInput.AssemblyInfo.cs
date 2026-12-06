@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("PyroByte")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+8aab0237abf42b44fea1ae67fa45e7c31003098e")]
 [assembly: System.Reflection.AssemblyProductAttribute("PyroInput")]
 [assembly: System.Reflection.AssemblyTitleAttribute("PyroInput")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -98,46 +98,27 @@ public static class InputNames
 {
     public static string Of(SteamButtons b, ControllerFamily family) => b switch
     {
-        SteamButtons.LeftBumper => "Left Bumper",
-        SteamButtons.RightBumper => "Right Bumper",
-        SteamButtons.View => "View",
-        SteamButtons.Menu => "Menu",
-        SteamButtons.Steam => "Steam",
-        SteamButtons.QuickAccess => "Quick Access",
-        SteamButtons.LeftStickClick => "Left Stick Click",
-        SteamButtons.RightStickClick => "Right Stick Click",
-        SteamButtons.DpadUp => "D-Pad Up",
-        SteamButtons.DpadDown => "D-Pad Down",
-        SteamButtons.DpadLeft => "D-Pad Left",
-        SteamButtons.DpadRight => "D-Pad Right",
-        SteamButtons.L4 => family == ControllerFamily.Original ? "Left Grip" : "L4",
-        SteamButtons.R4 => family == ControllerFamily.Original ? "Right Grip" : "R4",
-        SteamButtons.LeftPadClick => "Left Pad Click",
-        SteamButtons.RightPadClick => "Right Pad Click",
-        SteamButtons.LeftPadTouch => "Left Pad Touch",
-        SteamButtons.RightPadTouch => "Right Pad Touch",
-        SteamButtons.LeftTriggerClick => "Left Trigger Full Pull",
-        SteamButtons.RightTriggerClick => "Right Trigger Full Pull",
-        SteamButtons.LeftStickTouch => "Left Stick Touch",
-        SteamButtons.RightStickTouch => "Right Stick Touch",
-        SteamButtons.LeftGripTouch => "Left Grip Touch",
-        SteamButtons.RightGripTouch => "Right Grip Touch",
+        SteamButtons.L4 => family == ControllerFamily.Original ? Loc.T("LeftGrip") : "L4",
+        SteamButtons.R4 => family == ControllerFamily.Original ? Loc.T("RightGrip") : "R4",
+        SteamButtons.LeftBumper or SteamButtons.RightBumper or SteamButtons.View or SteamButtons.Menu
+            or SteamButtons.QuickAccess or SteamButtons.LeftStickClick or SteamButtons.RightStickClick
+            or SteamButtons.DpadUp or SteamButtons.DpadDown or SteamButtons.DpadLeft or SteamButtons.DpadRight
+            or SteamButtons.LeftPadClick or SteamButtons.RightPadClick or SteamButtons.LeftPadTouch or SteamButtons.RightPadTouch
+            or SteamButtons.LeftTriggerClick or SteamButtons.RightTriggerClick or SteamButtons.LeftStickTouch
+            or SteamButtons.RightStickTouch or SteamButtons.LeftGripTouch or SteamButtons.RightGripTouch => Loc.T(b.ToString()),
         _ => b.ToString(),
     };
 
     public static string Of(XboxTarget t) => t switch
     {
-        XboxTarget.None => "— Unbound —",
+        XboxTarget.None => Loc.T("Unbound"),
         XboxTarget.LB => "LB",
         XboxTarget.RB => "RB",
-        XboxTarget.LS => "Left Stick Click",
-        XboxTarget.RS => "Right Stick Click",
-        XboxTarget.DpadUp => "D-Pad Up",
-        XboxTarget.DpadDown => "D-Pad Down",
-        XboxTarget.DpadLeft => "D-Pad Left",
-        XboxTarget.DpadRight => "D-Pad Right",
-        XboxTarget.LT => "LT (full)",
-        XboxTarget.RT => "RT (full)",
+        XboxTarget.LS => Loc.T("LeftStickClick"),
+        XboxTarget.RS => Loc.T("RightStickClick"),
+        XboxTarget.DpadUp or XboxTarget.DpadDown or XboxTarget.DpadLeft or XboxTarget.DpadRight => Loc.T(t.ToString()),
+        XboxTarget.LT => Loc.T("LtFull"),
+        XboxTarget.RT => Loc.T("RtFull"),
         _ => t.ToString(),
     };
 

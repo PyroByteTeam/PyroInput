@@ -11,6 +11,7 @@ namespace PyroInput.ViewModels;
 public sealed partial class MainViewModel : ObservableObject, IDisposable
 {
     private readonly ControllerManager _manager;
+    private readonly VirtualBus _bus;
     private readonly List<ControllerViewModel> _all = [];
     private readonly Stopwatch _steamCheck = Stopwatch.StartNew();
     private bool _firstTick = true;
@@ -26,15 +27,23 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [ObservableProperty] public partial bool BusAvailable { get; set; }
     [ObservableProperty] public partial string BusStatus { get; set; } = "";
     [ObservableProperty] public partial bool SteamRunning { get; set; }
-    [ObservableProperty] public partial string ListeningText { get; set; } = "Scanning for controllers…";
+    [ObservableProperty] public partial string ListeningText { get; set; } = Loc.T("Scanning");
     [ObservableProperty] public partial bool ShowSettings { get; set; }
 
     public AppSettings Settings => AppSettings.Current;
 
     public static IReadOnlyList<Option<CloseBehavior>> CloseBehaviors { get; } =
     [
-        new(CloseBehavior.MinimizeToTray, "Minimize to tray"),
-        new(CloseBehavior.Quit, "Quit PyroInput"),
+        new(CloseBehavior.MinimizeToTray, "CloseMinimize"),
+        new(CloseBehavior.Quit, "CloseQuit"),
+    ];
+
+    /// <summary>Language names are shown in their own language.</summary>
+    public static IReadOnlyList<Option<string>> Languages { get; } =
+    [
+        new("", "LanguageSystem"),
+        new("en", () => "English"),
+        new("ru", () => "Русский"),
     ];
 
     public string Version { get; } =
@@ -47,11 +56,12 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     public MainViewModel()
     {
-        var bus = VirtualBus.Open();
-        BusAvailable = bus.IsAvailable;
-        BusStatus = bus.Status;
+        _bus = VirtualBus.Open();
+        BusAvailable = _bus.IsAvailable;
+        BusStatus = _bus.Status;
+        Loc.Changed += () => BusStatus = _bus.Status;
 
-        _manager = new ControllerManager(bus);
+        _manager = new ControllerManager(_bus);
         _manager.SessionAdded += s => Application.Current.Dispatcher.BeginInvoke(() => _all.Add(new ControllerViewModel(s)));
         _manager.SessionRemoved += s => Application.Current.Dispatcher.BeginInvoke(() =>
         {
@@ -106,8 +116,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
         int listening = _all.Count;
         ListeningText = listening == 0
-            ? "No Steam Controller or receiver found"
-            : $"{Controllers.Count} connected · {listening} interface{(listening == 1 ? "" : "s")} watched";
+            ? Loc.T("NoneFound")
+            : Loc.F(listening == 1 ? "ListeningOne" : "ListeningMany", Controllers.Count, listening);
 
         if (_steamCheck.ElapsedMilliseconds > 3000) { _steamCheck.Restart(); CheckSteam(); }
     }

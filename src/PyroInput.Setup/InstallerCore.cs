@@ -1,5 +1,7 @@
 using System.Diagnostics;
 using System.IO.Compression;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using Microsoft.Win32;
 
 namespace PyroInput.Setup;
@@ -35,7 +37,7 @@ public static class InstallerCore
     private static string DesktopShortcut => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), $"{AppName}.lnk");
 
-    // ---------------------------------------------------------------- payload
+    // ---------- payload ----------
 
     public static bool HasPayload => typeof(InstallerCore).Assembly.GetManifestResourceInfo("payload.zip") != null;
 
@@ -60,7 +62,7 @@ public static class InstallerCore
         return zip?.Entries.Sum(e => e.Length) ?? 0;
     }
 
-    // ---------------------------------------------------------------- detection
+    // ---------- detection ----------
 
     public static InstalledInfo? Detect()
     {
@@ -97,7 +99,7 @@ public static class InstallerCore
             while (!Directory.Exists(probeDir))
             {
                 var parent = Path.GetDirectoryName(probeDir);
-                if (parent == null) return "That drive doesn't exist.";
+                if (parent == null) return Loc.T("DriveMissing");
                 probeDir = parent;
             }
             var probe = Path.Combine(probeDir, $".pyroinput-{Guid.NewGuid():N}.tmp");
@@ -105,7 +107,7 @@ public static class InstallerCore
             File.Delete(probe);
             return null;
         }
-        catch (UnauthorizedAccessException) { return "Windows won't let setup write there. Choose a folder you own (for example on another drive), or run setup as administrator."; }
+        catch (UnauthorizedAccessException) { return Loc.T("NoWriteAccess"); }
         catch (Exception e) { return e.Message; }
     }
 
@@ -119,7 +121,7 @@ public static class InstallerCore
         catch { return null; }
     }
 
-    // ---------------------------------------------------------------- running app
+    // ---------- running app ----------
 
     /// <summary>Asks a running PyroInput to quit cleanly (unplugging its virtual pads), then force-closes leftovers.</summary>
     public static async Task CloseRunningAppAsync()
@@ -138,19 +140,19 @@ public static class InstallerCore
         }
     }
 
-    // ---------------------------------------------------------------- install / repair
+    // ---------- install / repair ----------
 
     public static async Task InstallAsync(string target, bool desktopShortcut, bool startWithWindows,
         IProgress<(string msg, double pct)> progress)
     {
-        progress.Report(("Closing PyroInput if it's running…", 0.02));
+        progress.Report((Loc.T("PClosingIfRunning"), 0.02));
         await CloseRunningAppAsync();
 
-        progress.Report(("Preparing the install folder…", 0.06));
+        progress.Report((Loc.T("PPreparingFolder"), 0.06));
         Directory.CreateDirectory(target);
         var oldFiles = ReadManifest(target);
 
-        using var zip = OpenPayload() ?? throw new InvalidOperationException("This setup has no app payload. Build it with build.ps1.");
+        using var zip = OpenPayload() ?? throw new InvalidOperationException(Loc.T("NoPayload"));
         long total = Math.Max(1, zip.Entries.Sum(e => e.Length)), done = 0;
         var written = new List<string>();
         var fullTarget = Path.GetFullPath(target) + Path.DirectorySeparatorChar;
@@ -164,7 +166,7 @@ public static class InstallerCore
                 if (!dest.StartsWith(fullTarget, StringComparison.OrdinalIgnoreCase)) continue; // no zip-slip
                 if (entry.FullName.EndsWith('/')) { Directory.CreateDirectory(dest); continue; }
                 Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
-                progress.Report(($"Copying {entry.Name}", 0.08 + 0.74 * done / total));
+                progress.Report((Loc.F("PCopying", entry.Name), 0.08 + 0.74 * done / total));
 
                 using var input = entry.Open();
                 using var output = OpenForWrite(dest);
@@ -173,7 +175,7 @@ public static class InstallerCore
                 {
                     output.Write(buffer, 0, n);
                     done += n;
-                    progress.Report(($"Copying {entry.Name}", 0.08 + 0.74 * done / total));
+                    progress.Report((Loc.F("PCopying", entry.Name), 0.08 + 0.74 * done / total));
                 }
                 written.Add(entry.FullName.Replace('/', '\\'));
             }
@@ -183,7 +185,7 @@ public static class InstallerCore
         foreach (var stale in oldFiles.Except(written, StringComparer.OrdinalIgnoreCase))
             TryDelete(Path.Combine(target, stale));
 
-        progress.Report(("Keeping a copy of setup for repair and uninstall…", 0.86));
+        progress.Report((Loc.T("PKeepingSetup"), 0.86));
         var self = Environment.ProcessPath!;
         var setupCopy = Path.Combine(target, SetupName);
         if (!string.Equals(Path.GetFullPath(self), Path.GetFullPath(setupCopy), StringComparison.OrdinalIgnoreCase))
@@ -191,7 +193,7 @@ public static class InstallerCore
         written.Add(SetupName);
         WriteManifest(target, written);
 
-        progress.Report(("Creating shortcuts…", 0.92));
+        progress.Report((Loc.T("PShortcuts"), 0.92));
         var exe = Path.Combine(target, ExeName);
         CreateShortcut(StartMenuShortcut, exe, target);
         if (desktopShortcut) CreateShortcut(DesktopShortcut, exe, target);
@@ -204,10 +206,10 @@ public static class InstallerCore
             run.SetValue(AppName, $"\"{exe}\" --autostart");
         }
 
-        progress.Report(("Registering with Windows…", 0.97));
+        progress.Report((Loc.T("PRegistering"), 0.97));
         Register(target, exe, setupCopy);
         await Task.Delay(250);
-        progress.Report(("Done", 1.0));
+        progress.Report((Loc.T("PDone"), 1.0));
     }
 
     private static FileStream OpenForWrite(string path)
@@ -236,14 +238,32 @@ public static class InstallerCore
         key.SetValue("InstallDate", DateTime.Now.ToString("yyyyMMdd"));
     }
 
-    // ---------------------------------------------------------------- uninstall
+    /// <summary>
+    /// Makes the app start in the language picked in setup, unless the user already chose one in the app.
+    /// Writes "Language" into the app's settings.json (see PyroInput.Core.AppSettings).
+    /// </summary>
+    public static void SeedLanguage(string lang)
+    {
+        try
+        {
+            var file = Path.Combine(DataFolder, "settings.json");
+            var obj = File.Exists(file) ? JsonNode.Parse(File.ReadAllText(file)) as JsonObject ?? [] : [];
+            if (obj["Language"]?.GetValue<string>() is { Length: > 0 }) return;
+            obj["Language"] = lang;
+            Directory.CreateDirectory(DataFolder);
+            File.WriteAllText(file, obj.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
+        }
+        catch { /* non-fatal: the app falls back to the Windows language */ }
+    }
+
+    // ---------- uninstall ----------
 
     public static async Task UninstallAsync(InstalledInfo info, bool removeData, IProgress<(string msg, double pct)> progress)
     {
-        progress.Report(("Closing PyroInput…", 0.05));
+        progress.Report((Loc.T("PClosing"), 0.05));
         await CloseRunningAppAsync();
 
-        progress.Report(("Removing shortcuts…", 0.15));
+        progress.Report((Loc.T("PRemovingShortcuts"), 0.15));
         TryDelete(StartMenuShortcut);
         TryDelete(DesktopShortcut);
         using (var run = Registry.CurrentUser.OpenSubKey(RunKey, writable: true))
@@ -258,7 +278,7 @@ public static class InstallerCore
         {
             foreach (var f in files)
             {
-                progress.Report(($"Removing {Path.GetFileName(f)}", 0.2 + 0.6 * i++ / Math.Max(1, files.Count)));
+                progress.Report((Loc.F("PRemoving", Path.GetFileName(f)), 0.2 + 0.6 * i++ / Math.Max(1, files.Count)));
                 TryDelete(Path.Combine(info.Path, f));
                 await Task.Delay(40); // lets the animation breathe on tiny installs
             }
@@ -268,19 +288,19 @@ public static class InstallerCore
 
         if (removeData)
         {
-            progress.Report(("Deleting profiles and settings…", 0.88));
+            progress.Report((Loc.T("PDeletingData"), 0.88));
             try { if (Directory.Exists(DataFolder)) Directory.Delete(DataFolder, true); } catch { }
             var parent = Path.GetDirectoryName(DataFolder)!;
             try { if (Directory.Exists(parent) && !Directory.EnumerateFileSystemEntries(parent).Any()) Directory.Delete(parent); } catch { }
         }
 
-        progress.Report(("Unregistering…", 0.96));
+        progress.Report((Loc.T("PUnregistering"), 0.96));
         Registry.CurrentUser.DeleteSubKeyTree(UninstallKey, false);
         await Task.Delay(250);
-        progress.Report(("Done", 1.0));
+        progress.Report((Loc.T("PDone"), 1.0));
     }
 
-    // ---------------------------------------------------------------- helpers
+    // ---------- helpers ----------
 
     private static List<string> ReadManifest(string dir)
     {
@@ -320,7 +340,7 @@ public static class InstallerCore
             lnk.TargetPath = target;
             lnk.WorkingDirectory = workDir;
             lnk.IconLocation = target + ",0";
-            lnk.Description = "Steam Controller to Xbox controller bridge";
+            lnk.Description = Loc.T("ShortcutDescription");
             lnk.Save();
         }
         catch { /* a missing shortcut shouldn't fail the install */ }

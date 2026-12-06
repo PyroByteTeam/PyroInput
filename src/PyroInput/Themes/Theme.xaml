@@ -32,8 +32,9 @@
     <FontFamily x:Key="UiFont">Segoe UI Variable Text, Segoe UI</FontFamily>
     <FontFamily x:Key="MonoFont">Cascadia Mono, Consolas</FontFamily>
 
+    <!-- No Foreground here: an implicit TextBlock style also hits the text inside button/menu templates
+         and would override their black-on-white states. White is inherited from the window instead. -->
     <Style TargetType="TextBlock">
-        <Setter Property="Foreground" Value="{StaticResource Fg}" />
         <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
     </Style>
 
@@ -405,7 +406,12 @@
     </Style>
 
     <!-- Sidebar controller list -->
+    <Style TargetType="ListBox">
+        <Setter Property="Foreground" Value="{StaticResource Fg}" />
+    </Style>
+
     <Style x:Key="ControllerListItem" TargetType="ListBoxItem">
+        <Setter Property="Foreground" Value="{StaticResource Fg}" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Margin" Value="0,0,0,8" />

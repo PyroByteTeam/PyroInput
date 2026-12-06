@@ -60,8 +60,7 @@ public partial class MainWindow : Window
             if (!AppSettings.Current.TrayHintShown)
             {
                 AppSettings.Current.TrayHintShown = true;
-                _tray.Notify("PyroInput is still running",
-                    "Your controllers stay emulated. Right-click the tray icon to quit, or change this in Settings.", force: true);
+                _tray.Notify(Loc.T("StillRunning"), Loc.T("StillRunningText"), force: true);
             }
             return;
         }

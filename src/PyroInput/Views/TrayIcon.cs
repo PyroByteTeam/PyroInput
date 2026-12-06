@@ -24,7 +24,7 @@ public sealed class TrayIcon : IDisposable
         _window = window;
         _vm = vm;
 
-        var res = Application.GetResourceStream(new Uri("pack://application:,,,/Assets/logo.ico"))!;
+        var res = Application.GetResourceStream(new Uri("pack://application:,,,/PyroInput;component/Assets/logo.ico"))!;
         using (var s = res.Stream) _icon = new Forms.NotifyIcon { Icon = new System.Drawing.Icon(s), Text = "PyroInput", Visible = true };
 
         _icon.MouseUp += (_, e) =>
@@ -33,8 +33,8 @@ public sealed class TrayIcon : IDisposable
             else if (e.Button == Forms.MouseButtons.Right) ShowMenu();
         };
 
-        _vm.ControllerShown += c => Notify("Controller connected", $"{c.DisplayName} · {c.ConnectionText}");
-        _vm.ControllerHidden += c => Notify("Controller disconnected", c.DisplayName);
+        _vm.ControllerShown += c => Notify(Loc.T("ControllerConnected"), $"{c.DisplayName} · {c.ConnectionText}");
+        _vm.ControllerHidden += c => Notify(Loc.T("ControllerDisconnected"), c.DisplayName);
     }
 
     public void Notify(string title, string text, bool force = false)
@@ -61,25 +61,25 @@ public sealed class TrayIcon : IDisposable
         _menu.Items.Clear();
         _menu.Items.Add(new MenuItem { Header = "PyroInput", IsEnabled = false, Tag = "title" });
         _menu.Items.Add(new Separator());
-        _menu.Items.Add(new MenuItem { Header = "CONTROLLERS", IsEnabled = false, Tag = "caption" });
+        _menu.Items.Add(new MenuItem { Header = Loc.T("ControllersCaption"), IsEnabled = false, Tag = "caption" });
 
         if (_vm.Controllers.Count == 0)
-            _menu.Items.Add(new MenuItem { Header = "No controllers connected", IsEnabled = false });
+            _menu.Items.Add(new MenuItem { Header = Loc.T("NoControllers"), IsEnabled = false });
 
         foreach (var c in _vm.Controllers)
         {
-            var item = new MenuItem { Header = c.DisplayName, InputGestureText = c.IsEmulating ? StatusShort(c) : "Not emulating" };
+            var item = new MenuItem { Header = c.DisplayName, InputGestureText = c.IsEmulating ? StatusShort(c) : Loc.T("NotEmulating") };
 
-            var emulate = new MenuItem { Header = "Emulate Xbox controller", IsCheckable = true };
+            var emulate = new MenuItem { Header = Loc.T("EmulateXbox"), IsCheckable = true };
             emulate.SetBinding(MenuItem.IsCheckedProperty, new Binding("EmulationEnabled") { Source = c.Profile, Mode = BindingMode.TwoWay });
             emulate.IsEnabled = _vm.BusAvailable;
             item.Items.Add(emulate);
 
-            var identify = new MenuItem { Header = "Identify (buzz)" };
+            var identify = new MenuItem { Header = Loc.T("IdentifyBuzz") };
             identify.Click += (_, _) => c.IdentifyCommand.Execute(null);
             item.Items.Add(identify);
 
-            var show = new MenuItem { Header = "Show in PyroInput" };
+            var show = new MenuItem { Header = Loc.T("ShowInApp") };
             show.Click += (_, _) => { _vm.Selected = c; _vm.ShowSettings = false; _window.ShowFromTray(); };
             item.Items.Add(show);
 
@@ -87,22 +87,22 @@ public sealed class TrayIcon : IDisposable
         }
 
         _menu.Items.Add(new Separator());
-        var open = new MenuItem { Header = "Open PyroInput" };
+        var open = new MenuItem { Header = Loc.T("OpenApp") };
         open.Click += (_, _) => _window.ShowFromTray();
         _menu.Items.Add(open);
 
-        var settings = new MenuItem { Header = "Settings" };
+        var settings = new MenuItem { Header = Loc.T("Settings") };
         settings.Click += (_, _) => { _vm.ShowSettings = true; _window.ShowFromTray(); };
         _menu.Items.Add(settings);
 
         _menu.Items.Add(new Separator());
-        var quit = new MenuItem { Header = "Quit" };
+        var quit = new MenuItem { Header = Loc.T("Quit") };
         quit.Click += (_, _) => _window.QuitApp();
         _menu.Items.Add(quit);
     }
 
     private static string StatusShort(ControllerViewModel c) =>
-        c.Session.XInputSlot >= 0 ? $"Player {c.Session.XInputSlot + 1}" : "Emulating";
+        c.Session.XInputSlot >= 0 ? Loc.F("Player", c.Session.XInputSlot + 1) : Loc.T("Emulating");
 
     public void Dispose()
     {

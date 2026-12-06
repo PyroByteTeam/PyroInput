@@ -40,7 +40,7 @@ public static class InputMapper
             }
         }
 
-        // Analog sources -> sticks / d-pad
+        // Analog sources → sticks / d-pad
         Vector2 left = default, right = default;
         Route(AnalogSource.LeftStick, s.LeftStickX, s.LeftStickY, true);
         Route(AnalogSource.RightStick, s.RightStickX, s.RightStickY, true);

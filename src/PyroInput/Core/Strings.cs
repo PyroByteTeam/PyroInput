@@ -1,0 +1,265 @@
+namespace PyroInput.Core;
+
+/// <summary>Every UI string, English and Russian side by side. Keys are used from XAML as {v:Tr Key}.</summary>
+public static class Strings
+{
+    public static readonly Dictionary<string, (string En, string Ru)> Table = new()
+    {
+        // ---------- title bar ----------
+        ["ByPyroByte"] = ("by PyroByte", "от PyroByte"),
+        ["SteamRunning"] = ("Steam is running, see the Device tab", "Steam запущен, см. вкладку «Устройство»"),
+        ["SteamRunningTip"] = (
+            "Steam is running. If Steam Input is enabled for this controller, games will see two gamepads. Disable Steam Input for it (Steam › Settings › Controller) or close Steam while using PyroInput.",
+            "Steam запущен. Если для этого контроллера включён Steam Input, игры увидят два геймпада. Отключите для него Steam Input (Steam › Настройки › Контроллер) или закройте Steam на время работы PyroInput."),
+        ["Settings"] = ("Settings", "Настройки"),
+        ["Minimize"] = ("Minimize", "Свернуть"),
+        ["Maximize"] = ("Maximize", "Развернуть"),
+        ["Close"] = ("Close", "Закрыть"),
+
+        // ---------- sidebar ----------
+        ["ControllersCaption"] = ("CONTROLLERS", "КОНТРОЛЛЕРЫ"),
+        ["DriverRequired"] = ("Driver required", "Нужен драйвер"),
+        ["DriverRequiredHint"] = (
+            "Virtual Xbox controllers are created through the ViGEmBus driver. Install it, then restart PyroInput. Live input and tuning work without it.",
+            "Виртуальные контроллеры Xbox создаются через драйвер ViGEmBus. Установите его и перезапустите PyroInput. Просмотр ввода и настройка работают и без него."),
+        ["GetViGEmBus"] = ("Get ViGEmBus", "Скачать ViGEmBus"),
+        ["EmulateAll"] = ("Emulate all", "Включить все"),
+        ["ReleaseAll"] = ("Release all", "Отключить все"),
+        ["OpenProfilesFolder"] = ("Open profiles folder", "Открыть папку профилей"),
+        ["OpenDataFolder"] = ("Open data folder", "Открыть папку данных"),
+        ["NothingConnected"] = ("Nothing connected", "Ничего не подключено"),
+        ["NothingConnectedHint"] = (
+            "Plug in a Steam Controller, or turn one on near its wireless receiver. Original (2015) and 2026 models are supported; each one becomes its own Xbox controller.",
+            "Подключите Steam Controller кабелем или включите его рядом с беспроводным приёмником. Поддерживаются оригинальная модель (2015) и модель 2026 года; каждый становится отдельным контроллером Xbox."),
+        ["Scanning"] = ("Scanning for controllers…", "Поиск контроллеров…"),
+        ["NoneFound"] = ("No Steam Controller or receiver found", "Steam Controller или приёмник не найдены"),
+        ["ListeningOne"] = ("{0} connected · {1} interface watched", "Подключено: {0} · отслеживается интерфейсов: {1}"),
+        ["ListeningMany"] = ("{0} connected · {1} interfaces watched", "Подключено: {0} · отслеживается интерфейсов: {1}"),
+
+        // ---------- empty state ----------
+        ["WaitingTitle"] = ("Waiting for a Steam Controller", "Ожидание Steam Controller"),
+        ["WaitingHint"] = (
+            "PyroInput turns every connected Steam Controller into its own temporary Xbox controller. It disappears again when you release it or close the app.",
+            "PyroInput превращает каждый подключённый Steam Controller в отдельный временный контроллер Xbox. Он исчезает, когда вы отключаете эмуляцию или закрываете приложение."),
+
+        // ---------- settings ----------
+        ["SettingsHint"] = ("App-wide preferences. Per-controller options live on each controller's tabs.",
+                            "Общие настройки приложения. Параметры отдельных контроллеров находятся на их вкладках."),
+        ["Done"] = ("Done", "Готово"),
+        ["WindowTray"] = ("Window & tray", "Окно и трей"),
+        ["CloseWindowTitle"] = ("When I close the window", "При закрытии окна"),
+        ["CloseWindowHint"] = (
+            "Minimize to tray keeps your controllers emulated in the background. Quit unplugs every virtual controller.",
+            "«Свернуть в трей» оставляет эмуляцию контроллеров в фоне. «Выйти» отключает все виртуальные контроллеры."),
+        ["CloseMinimize"] = ("Minimize to tray", "Свернуть в трей"),
+        ["CloseQuit"] = ("Quit PyroInput", "Выйти из PyroInput"),
+        ["StartWithWindows"] = ("Start with Windows", "Запускать вместе с Windows"),
+        ["StartWithWindowsHint"] = ("Launch PyroInput when you sign in.", "Запускать PyroInput при входе в систему."),
+        ["StartHidden"] = ("Start hidden in the tray", "Запускать скрыто в трее"),
+        ["StartHiddenHint"] = ("When started with Windows, don't open the window, just start emulating.",
+                               "При автозапуске не открывать окно, а сразу начинать эмуляцию."),
+        ["Notifications"] = ("Connection notifications", "Уведомления о подключении"),
+        ["NotificationsHint"] = ("Show a notification when a controller connects or disconnects while the window isn't focused.",
+                                 "Показывать уведомление, когда контроллер подключается или отключается, а окно не активно."),
+        ["Language"] = ("Language", "Язык"),
+        ["LanguageHint"] = ("Language of the PyroInput interface.", "Язык интерфейса PyroInput."),
+        ["LanguageSystem"] = ("System default", "Как в системе"),
+        ["ControllersSection"] = ("Controllers", "Контроллеры"),
+        ["EmulateNew"] = ("Emulate new controllers automatically", "Автоматически эмулировать новые контроллеры"),
+        ["EmulateNewHint"] = (
+            "A controller PyroInput hasn't seen before gets a virtual Xbox controller right away. Known controllers keep their own setting.",
+            "Контроллер, которого PyroInput ещё не видел, сразу получает виртуальный контроллер Xbox. Знакомые контроллеры сохраняют свою настройку."),
+        ["VirtualDriver"] = ("Virtual controller driver", "Драйвер виртуальных контроллеров"),
+        ["Data"] = ("Data", "Данные"),
+        ["DataHint"] = (
+            "Each controller's mapping and sensitivity is saved as its own profile, keyed by serial number and receiver slot.",
+            "Раскладка и чувствительность каждого контроллера сохраняются в отдельный профиль по серийному номеру и слоту приёмника."),
+        ["AboutLine"] = ("Steam Controller → Xbox controller bridge. Made by the PyroByte team.",
+                         "Мост Steam Controller → контроллер Xbox. Сделано командой PyroByte."),
+
+        // ---------- driver status ----------
+        ["BusNotInit"] = ("Not initialised", "Не инициализирован"),
+        ["BusReady"] = ("ViGEmBus ready", "ViGEmBus готов"),
+        ["BusMissing"] = ("ViGEmBus driver not installed", "Драйвер ViGEmBus не установлен"),
+        ["BusError"] = ("ViGEmBus unavailable: {0}", "ViGEmBus недоступен: {0}"),
+
+        // ---------- controller header ----------
+        ["BatteryPrefix"] = ("Battery ", "Батарея "),
+        ["Identify"] = ("Identify", "Опознать"),
+        ["IdentifyTip"] = ("Buzz this controller so you can tell which one it is", "Контроллер завибрирует, чтобы было видно, какой это"),
+        ["EmulateXbox"] = ("Emulate Xbox controller", "Эмулировать контроллер Xbox"),
+        ["UsbCable"] = ("USB cable", "USB-кабель"),
+        ["Bluetooth"] = ("Bluetooth", "Bluetooth"),
+        ["ReceiverSlot"] = ("Wireless receiver · slot {0}", "Беспроводной приёмник · слот {0}"),
+        ["Interface"] = ("interface", "интерфейс"),
+        ["VirtualUnavailable"] = ("Virtual pad unavailable", "Виртуальный геймпад недоступен"),
+        ["NotEmulating"] = ("Not emulating", "Эмуляция выключена"),
+        ["VirtualPlayer"] = ("Virtual Xbox · Player {0}", "Виртуальный Xbox · игрок {0}"),
+        ["VirtualConnecting"] = ("Virtual Xbox · connecting", "Виртуальный Xbox · подключение"),
+
+        // ---------- tabs ----------
+        ["TabLive"] = ("Live", "Ввод"),
+        ["TabRemap"] = ("Remap", "Раскладка"),
+        ["TabSensitivity"] = ("Sensitivity", "Чувствительность"),
+        ["TabDevice"] = ("Device", "Устройство"),
+
+        // ---------- live ----------
+        ["PhysicalController"] = ("Physical controller", "Физический контроллер"),
+        ["PhysicalHint"] = ("Raw positions straight from the hardware.", "Необработанные положения прямо с устройства."),
+        ["CapLeftStick"] = ("LEFT STICK", "ЛЕВЫЙ СТИК"),
+        ["CapRightStick"] = ("RIGHT STICK", "ПРАВЫЙ СТИК"),
+        ["CapLeftPad"] = ("LEFT PAD", "ЛЕВЫЙ ТАЧПАД"),
+        ["CapRightPad"] = ("RIGHT PAD", "ПРАВЫЙ ТАЧПАД"),
+        ["CapLeftTrigger"] = ("LEFT TRIGGER", "ЛЕВЫЙ КУРОК"),
+        ["CapRightTrigger"] = ("RIGHT TRIGGER", "ПРАВЫЙ КУРОК"),
+        ["CapButtons"] = ("BUTTONS", "КНОПКИ"),
+        ["TriggerBarsHint"] = ("Grey = how far you pull. White = what the game receives after your trigger settings.",
+                               "Серый: насколько нажат курок. Белый: что получает игра после ваших настроек курков."),
+        ["VirtualOutput"] = ("Virtual Xbox output", "Выход виртуального Xbox"),
+        ["VirtualOutputHint"] = ("Exactly what games see, after remapping and sensitivity.",
+                                 "Ровно то, что видят игры, после раскладки и чувствительности."),
+        ["Buttons"] = ("Buttons", "Кнопки"),
+        ["ButtonsLiveHint"] = ("Lights up while held. Touch-sensitive surfaces are listed too.",
+                               "Подсвечиваются при нажатии. Сенсорные поверхности тоже показаны."),
+
+        // ---------- remap ----------
+        ["ButtonsRemapHint"] = (
+            "Press a button on the controller to highlight its row, then pick what the virtual Xbox controller should do.",
+            "Нажмите кнопку на контроллере, чтобы подсветить её строку, затем выберите, что должен делать виртуальный контроллер Xbox."),
+        ["SticksTrackpads"] = ("Sticks & trackpads", "Стики и тачпады"),
+        ["SticksRemapHint"] = (
+            "Send any stick or pad to either virtual stick or the D-pad. Two sources on one stick: the larger deflection wins.",
+            "Назначьте любой стик или тачпад на виртуальный стик или крестовину. Если на одном стике два источника, побеждает большее отклонение."),
+        ["PadDpadClick"] = ("Pad D-pad needs a click", "Крестовина на тачпаде по нажатию"),
+        ["PadDpadClickHint"] = ("When a trackpad is mapped to the D-pad, only register while it's pressed down.",
+                                "Если тачпад назначен на крестовину, срабатывать только пока он нажат."),
+        ["Triggers"] = ("Triggers", "Курки"),
+        ["TriggersRemapHint"] = (
+            "Swap or disable the analog triggers. The full-pull click of each trigger is remappable as a button on the left.",
+            "Поменяйте местами или отключите аналоговые курки. Щелчок при полном нажатии курка переназначается как кнопка слева."),
+        ["ResetMapping"] = ("Reset mapping to defaults", "Сбросить раскладку"),
+
+        // ---------- sensitivity ----------
+        ["SticksPads"] = ("Sticks & pads", "Стики и тачпады"),
+        ["CurveLegend"] = (
+            "Ring = physical position · dot = output · dashed circle = deadzone. Move the stick to test the curve live.",
+            "Кольцо: физическое положение · точка: выход · пунктир: мёртвая зона. Двигайте стик, чтобы проверить кривую вживую."),
+        ["Deadzone"] = ("Deadzone", "Мёртвая зона"),
+        ["DeadzoneHint"] = ("Ignore small movements near the center (stick drift, resting thumb).",
+                            "Игнорировать мелкие движения у центра (дрифт стика, лежащий палец)."),
+        ["OuterLimit"] = ("Outer limit", "Внешний предел"),
+        ["OuterLimitHint"] = ("How far you must push to reach 100%. Lower = full speed sooner.",
+                              "Насколько нужно отклонить для 100%. Чем меньше, тем раньше полная скорость."),
+        ["ResponseCurve"] = ("Response curve", "Кривая отклика"),
+        ["ResponseCurveHint"] = ("Below 1 = snappy. Above 1 = finer control near the center (aiming).",
+                                 "Меньше 1: резче. Больше 1: точнее у центра (прицеливание)."),
+        ["Sensitivity"] = ("Sensitivity", "Чувствительность"),
+        ["SensitivityHint"] = ("Multiplies the output. Useful for trackpads used as a stick.",
+                               "Умножает выход. Полезно для тачпадов в роли стика."),
+        ["InvertX"] = ("Invert X", "Инвертировать X"),
+        ["InvertY"] = ("Invert Y", "Инвертировать Y"),
+        ["TriggerResponse"] = ("Trigger response", "Отклик курков"),
+        ["TriggerResponseHint"] = (
+            "Shape how each analog trigger feels in game: deadzone, shorter throw, curve, or a hair trigger that fires instantly.",
+            "Настройте, как каждый аналоговый курок ощущается в игре: мёртвая зона, короткий ход, кривая или мгновенное срабатывание."),
+        ["Pull"] = ("pull ", "нажатие "),
+        ["OutArrow"] = ("  →  out ", "  →  выход "),
+        ["MaxRange"] = ("Max range (shorter throw)", "Предел хода (короче ход)"),
+        ["ActuationPoint"] = ("Actuation point", "Точка срабатывания"),
+        ["ActuationPointHint"] = ("Output jumps to 100% once the trigger passes this point.",
+                                  "Выход сразу становится 100%, как только курок проходит эту точку."),
+        ["Rumble"] = ("Rumble", "Вибрация"),
+        ["RumbleHint"] = ("Game rumble is forwarded to the controller's haptics: heavy motor → left, light motor → right.",
+                          "Вибрация из игры передаётся на отдачу контроллера: тяжёлый мотор → левая сторона, лёгкий → правая."),
+        ["Strength"] = ("Strength", "Сила"),
+        ["TestRumble"] = ("Test rumble", "Проверить вибрацию"),
+        ["ResetSensitivity"] = ("Reset sensitivity to defaults", "Сбросить чувствительность"),
+        ["CurveInput"] = ("input →", "вход →"),
+        ["CurveOutput"] = ("output →", "выход →"),
+        ["ModeAnalog"] = ("Analog", "Аналоговый"),
+        ["ModeHair"] = ("Hair trigger", "Мгновенный"),
+
+        // ---------- device ----------
+        ["ThisController"] = ("This controller", "Этот контроллер"),
+        ["NicknameCaption"] = ("NICKNAME", "ИМЯ"),
+        ["NicknameHint"] = ("Shown in the sidebar, handy with several controllers.",
+                            "Показывается на боковой панели. Удобно, если контроллеров несколько."),
+        ["RestoreLizard"] = ("Restore mouse/keyboard mode on release", "Возвращать режим мыши и клавиатуры при отключении"),
+        ["RestoreLizardHint"] = (
+            "PyroInput turns off the controller's built-in mouse & keyboard emulation while it runs. Turn this on to give it back when you close the app.",
+            "Пока PyroInput работает, встроенная эмуляция мыши и клавиатуры у контроллера выключена. Включите, чтобы вернуть её при закрытии приложения."),
+        ["HardwareCaption"] = ("HARDWARE", "ОБОРУДОВАНИЕ"),
+        ["ProfilePrefix"] = ("Profile: ", "Профиль: "),
+        ["HowItWorks"] = ("How it works", "Как это работает"),
+        ["HowItWorksText"] = (
+            "PyroInput reads the controller directly over USB/Bluetooth/receiver and plugs in a separate virtual Xbox controller for it through ViGEmBus. Games only see that virtual controller, which exists until you turn emulation off or close the app.",
+            "PyroInput читает контроллер напрямую через USB, Bluetooth или приёмник и подключает для него отдельный виртуальный контроллер Xbox через ViGEmBus. Игры видят только этот виртуальный контроллер, и он существует, пока вы не выключите эмуляцию или не закроете приложение."),
+        ["AvoidDouble"] = ("Avoid double input", "Как избежать двойного ввода"),
+        ["AvoidDoubleText"] = (
+            "Steam creates its own virtual controller when Steam Input is on. While using PyroInput, disable Steam Input for this controller (Steam › Settings › Controller), or close Steam, so games don't receive every press twice.",
+            "Когда включён Steam Input, Steam создаёт свой виртуальный контроллер. Пока используете PyroInput, отключите Steam Input для этого контроллера (Steam › Настройки › Контроллер) или закройте Steam, чтобы игры не получали каждое нажатие дважды."),
+        ["SeveralControllers"] = ("Several controllers", "Несколько контроллеров"),
+        ["SeveralControllersText"] = (
+            "Each controller (cabled, Bluetooth, or on a receiver slot) gets its own virtual pad and its own saved profile. XInput games support up to 4 pads.",
+            "Каждый контроллер (по кабелю, Bluetooth или в слоте приёмника) получает свой виртуальный геймпад и свой профиль. Игры на XInput поддерживают до 4 геймпадов."),
+        ["AdaptiveTriggers"] = ("About “adaptive” triggers", "Об «адаптивных» курках"),
+        ["AdaptiveTriggersText"] = (
+            "Steam Controller triggers are analog with a full-pull click, without motorised resistance. The Sensitivity tab shapes their response (deadzone, throw, curve, hair trigger) instead.",
+            "Курки Steam Controller аналоговые, со щелчком при полном нажатии, но без моторизованного сопротивления. Их отклик настраивается на вкладке «Чувствительность» (мёртвая зона, ход, кривая, мгновенное срабатывание)."),
+
+        // ---------- input names ----------
+        ["Unbound"] = ("Unbound", "Не назначено"),
+        ["LeftBumper"] = ("Left Bumper", "Левый бампер"),
+        ["RightBumper"] = ("Right Bumper", "Правый бампер"),
+        ["View"] = ("View", "Просмотр"),
+        ["Menu"] = ("Menu", "Меню"),
+        ["QuickAccess"] = ("Quick Access", "Быстрый доступ"),
+        ["LeftStickClick"] = ("Left Stick Click", "Нажатие левого стика"),
+        ["RightStickClick"] = ("Right Stick Click", "Нажатие правого стика"),
+        ["DpadUp"] = ("D-Pad Up", "Крестовина вверх"),
+        ["DpadDown"] = ("D-Pad Down", "Крестовина вниз"),
+        ["DpadLeft"] = ("D-Pad Left", "Крестовина влево"),
+        ["DpadRight"] = ("D-Pad Right", "Крестовина вправо"),
+        ["LeftGrip"] = ("Left Grip", "Левая задняя кнопка"),
+        ["RightGrip"] = ("Right Grip", "Правая задняя кнопка"),
+        ["LeftPadClick"] = ("Left Pad Click", "Нажатие левого тачпада"),
+        ["RightPadClick"] = ("Right Pad Click", "Нажатие правого тачпада"),
+        ["LeftPadTouch"] = ("Left Pad Touch", "Касание левого тачпада"),
+        ["RightPadTouch"] = ("Right Pad Touch", "Касание правого тачпада"),
+        ["LeftTriggerClick"] = ("Left Trigger Full Pull", "Левый курок до упора"),
+        ["RightTriggerClick"] = ("Right Trigger Full Pull", "Правый курок до упора"),
+        ["LeftStickTouch"] = ("Left Stick Touch", "Касание левого стика"),
+        ["RightStickTouch"] = ("Right Stick Touch", "Касание правого стика"),
+        ["LeftGripTouch"] = ("Left Grip Touch", "Касание левой рукояти"),
+        ["RightGripTouch"] = ("Right Grip Touch", "Касание правой рукояти"),
+        ["LtFull"] = ("LT (full)", "LT (полностью)"),
+        ["RtFull"] = ("RT (full)", "RT (полностью)"),
+        ["LeftStick"] = ("Left Stick", "Левый стик"),
+        ["RightStick"] = ("Right Stick", "Правый стик"),
+        ["Dpad8"] = ("D-Pad (8-way)", "Крестовина (8 направлений)"),
+        ["LeftTriggerLt"] = ("Left Trigger (LT)", "Левый курок (LT)"),
+        ["RightTriggerRt"] = ("Right Trigger (RT)", "Правый курок (RT)"),
+        ["LeftTrigger"] = ("Left Trigger", "Левый курок"),
+        ["RightTrigger"] = ("Right Trigger", "Правый курок"),
+        ["Thumbstick"] = ("Thumbstick", "Стик"),
+        ["OnlyStick"] = ("The only physical stick", "Единственный физический стик"),
+        ["LeftTrackpad"] = ("Left Trackpad", "Левый тачпад"),
+        ["RightTrackpad"] = ("Right Trackpad", "Правый тачпад"),
+        ["AbsoluteWhileTouched"] = ("Absolute position while touched", "Абсолютная позиция при касании"),
+
+        // ---------- tray & notifications ----------
+        ["NoControllers"] = ("No controllers connected", "Нет подключённых контроллеров"),
+        ["IdentifyBuzz"] = ("Identify (buzz)", "Опознать (вибрация)"),
+        ["ShowInApp"] = ("Show in PyroInput", "Показать в PyroInput"),
+        ["OpenApp"] = ("Open PyroInput", "Открыть PyroInput"),
+        ["Quit"] = ("Quit", "Выход"),
+        ["Player"] = ("Player {0}", "Игрок {0}"),
+        ["Emulating"] = ("Emulating", "Эмуляция"),
+        ["ControllerConnected"] = ("Controller connected", "Контроллер подключён"),
+        ["ControllerDisconnected"] = ("Controller disconnected", "Контроллер отключён"),
+        ["StillRunning"] = ("PyroInput is still running", "PyroInput продолжает работать"),
+        ["StillRunningText"] = (
+            "Your controllers stay emulated. Right-click the tray icon to quit, or change this in Settings.",
+            "Эмуляция контроллеров продолжается. Чтобы выйти, щёлкните значок в трее правой кнопкой мыши или измените это в настройках."),
+    };
+}

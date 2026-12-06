@@ -1,0 +1,215 @@
+<Window x:Class="PyroInput.Setup.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:s="clr-namespace:PyroInput.Setup"
+        Title="PyroInput Setup" Icon="logo.ico"
+        Width="820" Height="560" ResizeMode="NoResize"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        WindowStartupLocation="CenterScreen" FontFamily="{StaticResource UiFont}" Foreground="{StaticResource Fg}"
+        UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+
+    <Border Margin="20" CornerRadius="16" Background="{StaticResource Bg}" BorderBrush="{StaticResource Line}" BorderThickness="1"
+            MouseLeftButtonDown="Frame_MouseLeftButtonDown">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="24" ShadowDepth="0" Opacity="0.55" Color="Black" />
+        </Border.Effect>
+        <Grid ClipToBounds="True">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="60" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Faint dotted texture behind everything -->
+            <Rectangle Grid.RowSpan="2" Opacity="0.5" IsHitTestVisible="False">
+                <Rectangle.Fill>
+                    <DrawingBrush TileMode="Tile" Viewport="0,0,22,22" ViewportUnits="Absolute"
+                                  Viewbox="0,0,22,22" ViewboxUnits="Absolute">
+                        <DrawingBrush.Drawing>
+                            <DrawingGroup>
+                                <GeometryDrawing Brush="Transparent">
+                                    <GeometryDrawing.Geometry>
+                                        <RectangleGeometry Rect="0,0,22,22" />
+                                    </GeometryDrawing.Geometry>
+                                </GeometryDrawing>
+                                <GeometryDrawing Brush="White">
+                                    <GeometryDrawing.Geometry>
+                                        <EllipseGeometry Center="11,11" RadiusX="1" RadiusY="1" />
+                                    </GeometryDrawing.Geometry>
+                                </GeometryDrawing>
+                            </DrawingGroup>
+                        </DrawingBrush.Drawing>
+                    </DrawingBrush>
+                </Rectangle.Fill>
+                <Rectangle.OpacityMask>
+                    <RadialGradientBrush Center="0.85,0.1" GradientOrigin="0.85,0.1" RadiusX="0.9" RadiusY="1.1">
+                        <GradientStop Color="#40FFFFFF" Offset="0" />
+                        <GradientStop Color="#00FFFFFF" Offset="1" />
+                    </RadialGradientBrush>
+                </Rectangle.OpacityMask>
+            </Rectangle>
+
+            <!-- Header: logo, version and the language switch -->
+            <Grid Margin="22,0,14,0">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="30" Height="30" CornerRadius="8" RenderOptions.BitmapScalingMode="HighQuality">
+                        <Border.Background><ImageBrush ImageSource="logo.png" Stretch="UniformToFill" /></Border.Background>
+                    </Border>
+                    <TextBlock Text="PyroInput" FontSize="15" FontWeight="Bold" VerticalAlignment="Center" Margin="12,0,0,0" />
+                    <TextBlock Text="{s:Tr Setup}" FontSize="15" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                    <Border BorderBrush="{StaticResource LineStrong}" BorderThickness="1" CornerRadius="10" Padding="8,2" Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock x:Name="VersionText" Text="v1.0.0" FontSize="11" FontFamily="{StaticResource MonoFont}" Foreground="{StaticResource Muted}" />
+                    </Border>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <!-- Shows the other language; click to switch -->
+                    <Button x:Name="LangButton" Style="{StaticResource ChromeButton}" Margin="0,0,4,0"
+                            Click="Lang_Click" ToolTip="{s:Tr LangToggleTip}">
+                        <TextBlock x:Name="LangText" Text="RU" FontSize="11.5" FontWeight="SemiBold" FontFamily="{StaticResource MonoFont}"
+                                   Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                    </Button>
+                    <Button x:Name="CloseButton" Style="{StaticResource ChromeButton}"
+                            Click="Close_Click" ToolTip="{s:Tr Close}">
+                        <Path Data="M0,0 L10,10 M10,0 L0,10" StrokeThickness="1.2"
+                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <Grid Grid.Row="1" Margin="44,6,44,34">
+
+                <!-- Install page: location, options and the driver check -->
+                <Grid x:Name="InstallPage">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="{s:Tr InstallTitle}" FontSize="30" FontWeight="SemiBold" />
+                    <TextBlock Grid.Row="1" Style="{StaticResource Hint}" Margin="0,8,0,0" MaxWidth="560" HorizontalAlignment="Left"
+                               Text="{s:Tr InstallIntro}" />
+
+                    <StackPanel Grid.Row="3">
+                        <TextBlock Text="{s:Tr InstallLocation}" Style="{StaticResource Caption}" Margin="0,0,0,8" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="PathBox" Height="40" TextChanged="PathBox_TextChanged" />
+                            <Button Grid.Column="1" Content="{s:Tr Browse}" Margin="8,0,0,0" Height="40" Click="Browse_Click" />
+                        </Grid>
+                        <TextBlock x:Name="SpaceText" Style="{StaticResource Hint}" FontSize="11.5" Margin="0,8,0,0" />
+                        <TextBlock x:Name="PathError" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,4,0,0" Visibility="Collapsed" />
+                    </StackPanel>
+
+                    <WrapPanel Grid.Row="4" Margin="0,20,0,0">
+                        <CheckBox x:Name="DesktopCheck" Content="{s:Tr DesktopShortcut}" IsChecked="True" Margin="0,0,28,8" />
+                        <CheckBox x:Name="AutostartCheck" Content="{s:Tr StartWithWindows}" Margin="0,0,28,8" />
+                        <CheckBox x:Name="LaunchCheck" Content="{s:Tr LaunchWhenFinished}" IsChecked="True" Margin="0,0,0,8" />
+                    </WrapPanel>
+
+                    <Grid Grid.Row="5" Margin="0,22,0,0">
+                        <StackPanel x:Name="DriverNotice" Orientation="Horizontal" VerticalAlignment="Center" Visibility="Collapsed">
+                            <Border Width="7" Height="7" CornerRadius="4" BorderBrush="{StaticResource Fg}" BorderThickness="1.5" VerticalAlignment="Center" />
+                            <TextBlock Style="{StaticResource Hint}" FontSize="12" Margin="10,0,0,0" VerticalAlignment="Center"
+                                       Text="{s:Tr DriverNotFound}" />
+                            <Button Content="{s:Tr GetIt}" Padding="10,4" FontSize="12" Margin="10,0,0,0" Click="GetDriver_Click" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Content="{s:Tr Cancel}" Click="Close_Click" Margin="0,0,10,0" />
+                            <Button x:Name="InstallButton" Content="{s:Tr Install}" Style="{StaticResource PrimaryButton}" Click="Install_Click" />
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+
+                <!-- Shown when PyroInput is already installed: repair / update or uninstall -->
+                <Grid x:Name="MaintainPage" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="{s:Tr AlreadyInstalled}" FontSize="30" FontWeight="SemiBold" />
+                    <TextBlock x:Name="InstalledText" Grid.Row="1" Style="{StaticResource Hint}" Margin="0,8,0,0" />
+
+                    <UniformGrid Grid.Row="2" Columns="2" VerticalAlignment="Center" Margin="0,10,0,0">
+                        <RadioButton x:Name="RepairOption" Style="{StaticResource OptionCard}" GroupName="mode" IsChecked="True"
+                                     Margin="0,0,8,0" Checked="Mode_Changed">
+                            <StackPanel>
+                                <TextBlock x:Name="RepairTitle" Text="{s:Tr Repair}" FontSize="16" FontWeight="SemiBold" />
+                                <TextBlock x:Name="RepairText" Style="{StaticResource Hint}" Margin="0,6,0,0"
+                                           Text="{s:Tr RepairText}" />
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="UninstallOption" Style="{StaticResource OptionCard}" GroupName="mode"
+                                     Margin="8,0,0,0" Checked="Mode_Changed">
+                            <StackPanel>
+                                <TextBlock Text="{s:Tr Uninstall}" FontSize="16" FontWeight="SemiBold" />
+                                <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0"
+                                           Text="{s:Tr UninstallText}" />
+                            </StackPanel>
+                        </RadioButton>
+                    </UniformGrid>
+
+                    <CheckBox x:Name="RemoveDataCheck" Grid.Row="3" Margin="0,0,0,0" Visibility="Hidden"
+                              Content="{s:Tr RemoveData}" />
+
+                    <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0">
+                        <Button Content="{s:Tr Cancel}" Click="Close_Click" Margin="0,0,10,0" />
+                        <Button x:Name="ContinueButton" Content="{s:Tr Repair}" Style="{StaticResource PrimaryButton}" Click="Continue_Click" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- Progress ring while files are copied or removed -->
+                <Grid x:Name="ProgressPage" Visibility="Collapsed">
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <s:ProgressOrb x:Name="Orb" Width="220" Height="220" />
+                        <TextBlock x:Name="ProgressTitle" Text="{s:Tr Installing}" FontSize="20" FontWeight="SemiBold"
+                                   HorizontalAlignment="Center" Margin="0,22,0,0" />
+                        <TextBlock x:Name="ProgressStatus" Text="{s:Tr Preparing}" FontFamily="{StaticResource MonoFont}" FontSize="11.5"
+                                   Foreground="{StaticResource Muted}" HorizontalAlignment="Center" Margin="0,8,0,0"
+                                   TextTrimming="CharacterEllipsis" MaxWidth="560" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- Result: done, removed or failed -->
+                <Grid x:Name="DonePage" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <Canvas Width="96" Height="96" HorizontalAlignment="Center">
+                            <Ellipse x:Name="DoneRing" Width="88" Height="88" Canvas.Left="4" Canvas.Top="4" Stroke="White" StrokeThickness="3"
+                                     StrokeDashArray="93 93" StrokeDashOffset="93" RenderTransformOrigin="0.5,0.5">
+                                <Ellipse.RenderTransform>
+                                    <RotateTransform Angle="-90" />
+                                </Ellipse.RenderTransform>
+                            </Ellipse>
+                            <Path x:Name="DoneCheck" Data="M30,49 L42,61 L67,35" Stroke="White" StrokeThickness="3.5"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                  StrokeDashArray="16 16" StrokeDashOffset="16" />
+                            <Path x:Name="DoneCross" Data="M34,34 L62,62 M62,34 L34,62" Stroke="White" StrokeThickness="3.5"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                  StrokeDashArray="12 12" StrokeDashOffset="12" Visibility="Collapsed" />
+                        </Canvas>
+                        <TextBlock x:Name="DoneTitle" Text="{s:Tr Installed}" FontSize="26" FontWeight="SemiBold"
+                                   HorizontalAlignment="Center" Margin="0,24,0,0" />
+                        <TextBlock x:Name="DoneText" Style="{StaticResource Hint}" TextAlignment="Center" MaxWidth="520" Margin="0,8,0,0" />
+                        <Button x:Name="DoneDriverButton" Content="{s:Tr GetDriver}" HorizontalAlignment="Center" Margin="0,16,0,0"
+                                Click="GetDriver_Click" Visibility="Collapsed" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button x:Name="DoneCloseButton" Content="{s:Tr Close}" Click="Close_Click" Margin="0,0,10,0" />
+                        <Button x:Name="LaunchButton" Content="{s:Tr LaunchApp}" Style="{StaticResource PrimaryButton}" Click="Launch_Click" />
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

@@ -2,8 +2,20 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
+using System.Windows.Markup;
+using PyroInput.Core;
 
 namespace PyroInput.Views;
+
+/// <summary>Localized text: <c>Text="{v:Tr Key}"</c>. A binding, so it follows language changes live.</summary>
+[MarkupExtensionReturnType(typeof(object))]
+public sealed class Tr(string key) : MarkupExtension
+{
+    public string Key { get; set; } = key;
+
+    public override object ProvideValue(IServiceProvider sp) =>
+        new Binding($"[{Key}]") { Source = Loc.Instance, Mode = BindingMode.OneWay }.ProvideValue(sp);
+}
 
 /// <summary>Label + slider + formatted value, styled in Theme.xaml.</summary>
 public sealed class LabeledSlider : Control

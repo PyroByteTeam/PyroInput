@@ -25,6 +25,11 @@ public partial class App : Application
         }
 
         base.OnStartup(e);
+        Loc.Apply(AppSettings.Current.Language);
+        AppSettings.Current.PropertyChanged += (_, a) =>
+        {
+            if (a.PropertyName == nameof(AppSettings.Language)) Loc.Apply(AppSettings.Current.Language);
+        };
         bool autostart = e.Args.Contains("--autostart", StringComparer.OrdinalIgnoreCase);
         window = new MainWindow();
         MainWindow = window;

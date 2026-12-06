@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/PyroInput.Setup/PyroInput.Setup.csproj" />
     <Project Path="src/PyroInput/PyroInput.csproj" />
   </Folder>
 </Solution>

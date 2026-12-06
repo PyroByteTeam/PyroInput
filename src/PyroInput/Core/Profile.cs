@@ -51,7 +51,7 @@ public sealed partial class StickSettings : ObservableObject
 public sealed partial class TriggerSettings : ObservableObject
 {
     [ObservableProperty] public partial double Deadzone { get; set; } = 0.03;
-    /// <summary>Pull (0.2..1) at which output reaches 100% — shortens the throw.</summary>
+    /// <summary>Pull (0.2..1) at which output reaches 100%, which shortens the throw.</summary>
     [ObservableProperty] public partial double MaxRange { get; set; } = 1.0;
     [ObservableProperty] public partial double Curve { get; set; } = 1.0;
     [ObservableProperty] public partial TriggerMode Mode { get; set; } = TriggerMode.Analog;
@@ -163,7 +163,7 @@ public sealed partial class Profile : ObservableObject
         void Set(SteamButtons b, XboxTarget t) => _buttons[Bit(b)] = t;
     }
 
-    // ---- persistence ----
+    // ---------- persistence ----------
 
     private sealed class Dto
     {
