@@ -226,8 +226,8 @@ public partial class MainWindow : Window
         ShowPage(DonePage);
         AnimateMark(ok);
 
-        if (ok && _mode == SetupMode.Install && LaunchCheck.IsChecked == true) InstallerCore.Launch(_target);
-        if (ok && _autoUpdate) _ = LaunchAndCloseAsync();
+        bool launchAfterInstall = _mode == SetupMode.Install && LaunchCheck.IsChecked == true;
+        if (ok && (_autoUpdate || launchAfterInstall)) _ = LaunchAndCloseAsync();
     }
 
     private void UpdateDriverButton() =>
