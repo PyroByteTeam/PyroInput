@@ -8,7 +8,7 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>PyroInput.Setup</AssemblyName>
     <RootNamespace>PyroInput.Setup</RootNamespace>
-    <Version>1.0.1</Version>
+    <Version>1.0.2</Version>
     <Company>PyroByte</Company>
     <Product>PyroInput Setup</Product>
     <ApplicationIcon>logo.ico</ApplicationIcon>
