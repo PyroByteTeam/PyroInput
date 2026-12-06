@@ -8,7 +8,7 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>PyroInput.Setup</AssemblyName>
     <RootNamespace>PyroInput.Setup</RootNamespace>
-    <Version>1.0.0</Version>
+    <Version>1.0.1</Version>
     <Company>PyroByte</Company>
     <Product>PyroInput Setup</Product>
     <ApplicationIcon>logo.ico</ApplicationIcon>
@@ -21,6 +21,11 @@
     <Resource Include="logo.ico" />
     <!-- Produced by build.ps1: the published app, zipped, with version.txt inside. -->
     <EmbeddedResource Include="payload.zip" Condition="Exists('payload.zip')" LogicalName="payload.zip" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Driver install and removal, shared with the other project. -->
+    <Compile Include="..\Shared\ViGEmDriver.cs" Link="Shared\ViGEmDriver.cs" />
   </ItemGroup>
 
 </Project>
