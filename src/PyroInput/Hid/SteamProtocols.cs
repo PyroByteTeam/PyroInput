@@ -37,6 +37,20 @@ public abstract class SteamProtocol
     /// <summary>low/high are 0..1. Called every ~40 ms while non-zero (both protocols time out on their own).</summary>
     public abstract void Rumble(HidWriter w, float low, float high);
 
+    /// <summary>
+    /// Plays an audible tone on both haptic actuators, the way Steam plays its chimes: the actuator is
+    /// pulsed at the note's frequency, so it sounds like a small speaker. Returns false if unsupported.
+    /// </summary>
+    public virtual bool Tone(HidWriter w, double hz, int ms) => false;
+
+    /// <summary>Haptic pulse train (on/off in µs) for a square wave at hz lasting ms.</summary>
+    protected static (ushort On, ushort Off, ushort Count) ToneTiming(double hz, int ms)
+    {
+        ushort half = (ushort)Math.Clamp(500_000 / hz, 50, 30_000);
+        ushort count = (ushort)Math.Clamp(hz * ms / 1000, 1, ushort.MaxValue);
+        return (half, half, count);
+    }
+
     protected static float Axis(short v) => Math.Clamp(v / 32767f, -1f, 1f);
 }
 
@@ -148,18 +162,29 @@ public sealed class OriginalProtocol : SteamProtocol
         Pulse(w, side: 0, high);
     }
 
+    public override bool Tone(HidWriter w, double hz, int ms)
+    {
+        var (on, off, count) = ToneTiming(hz, ms);
+        return PulseRaw(w, 0, on, off, count) & PulseRaw(w, 1, on, off, count);
+    }
+
+    private static bool PulseRaw(HidWriter w, byte side, ushort on, ushort off, ushort count)
+    {
+        Span<byte> buf = stackalloc byte[10];
+        buf[0] = 0x00; buf[1] = IdTriggerHapticPulse; buf[2] = 7; buf[3] = side;
+        BinaryPrimitives.WriteUInt16LittleEndian(buf[4..], on);
+        BinaryPrimitives.WriteUInt16LittleEndian(buf[6..], off);
+        BinaryPrimitives.WriteUInt16LittleEndian(buf[8..], count);
+        return w.Feature(buf);
+    }
+
     private static void Pulse(HidWriter w, byte side, float level)
     {
         if (level <= 0.01f) return;
         ushort on = (ushort)(80 + level * 520);          // µs actuator on
         ushort off = (ushort)(60 + (1 - level) * 900);   // µs actuator off
         ushort count = (ushort)Math.Clamp(50_000 / (on + off), 1, 500); // cover ~50 ms
-        Span<byte> buf = stackalloc byte[10];
-        buf[0] = 0x00; buf[1] = IdTriggerHapticPulse; buf[2] = 7; buf[3] = side;
-        BinaryPrimitives.WriteUInt16LittleEndian(buf[4..], on);
-        BinaryPrimitives.WriteUInt16LittleEndian(buf[6..], off);
-        BinaryPrimitives.WriteUInt16LittleEndian(buf[8..], count);
-        w.Feature(buf);
+        PulseRaw(w, side, on, off, count);
     }
 
     public override PacketKind Parse(ReadOnlySpan<byte> report, ref RawState s, out BatteryStatus battery)
@@ -273,6 +298,30 @@ public sealed class TritonProtocol : SteamProtocol
         BinaryPrimitives.WriteUInt16LittleEndian(buf[7..], (ushort)(Math.Clamp(high, 0, 1) * 65535));
         buf[9] = 0; // right gain
         w.Output(buf);
+    }
+
+    // The 2026 controller has a native tone generator, driven by a short output report
+    // (MsgHapticLfoTone in SDL's controller_structs.h). With no LFO it plays a steady tone.
+    private const byte OutHapticLfoTone = 0x83;
+
+    public override bool Tone(HidWriter w, double hz, int ms)
+    {
+        bool ok = true;
+        Span<byte> buf = stackalloc byte[10];
+        // Side encoding for output reports isn't documented; 1 = left and 2 = right matches the
+        // feature-report haptic message, so address each actuator on its own.
+        for (byte side = 1; side <= 2; side++)
+        {
+            buf[0] = OutHapticLfoTone;
+            buf[1] = side;
+            buf[2] = 0; // gain, dB
+            BinaryPrimitives.WriteUInt16LittleEndian(buf[3..], (ushort)Math.Clamp(hz, 20, 20_000));
+            BinaryPrimitives.WriteUInt16LittleEndian(buf[5..], (ushort)Math.Clamp(ms, 1, 10_000));
+            BinaryPrimitives.WriteUInt16LittleEndian(buf[7..], 0); // LFO frequency
+            buf[9] = 0; // LFO depth, percent
+            ok &= w.Output(buf);
+        }
+        return ok;
     }
 
     // EChargeState from SDL's controller_structs.h: Reset, Discharging, Charging, SrcValidate, ChargingDone.

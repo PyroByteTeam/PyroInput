@@ -42,6 +42,12 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         new(CloseBehavior.Quit, "CloseQuit"),
     ];
 
+    public static IReadOnlyList<Option<IdentifyMode>> IdentifyModes { get; } =
+    [
+        new(IdentifyMode.Vibration, "IdentifyVibration"),
+        new(IdentifyMode.VibrationAndSound, "IdentifyVibrationSound"),
+    ];
+
     /// <summary>Language names are shown in their own language.</summary>
     public static IReadOnlyList<Option<string>> Languages { get; } =
     [

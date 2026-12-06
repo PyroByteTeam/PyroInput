@@ -118,11 +118,35 @@ public sealed partial class SteamEndpoint : IDisposable
             _protocol.Rumble(_writer, 0, 0); // stop immediately
     }
 
-    /// <summary>Short buzz so the user can tell which physical controller is which.</summary>
-    public void Identify()
+    // Rising C major arpeggio (C6, E6, G6, C7): high enough to be heard clearly through the actuators.
+    private static readonly (double Hz, int Ms)[] IdentifyChime = [(1046.5, 110), (1318.5, 110), (1568.0, 110), (2093.0, 220)];
+    private int _identifying;
+
+    /// <summary>
+    /// Short buzz so the user can tell which physical controller is which. With sound, a chime is
+    /// played on the haptic actuators right after the buzz.
+    /// </summary>
+    public void Identify(bool withSound)
     {
-        SetRumble(0.6f, 0.6f);
-        _ = Task.Delay(350).ContinueWith(_ => SetRumble(0, 0));
+        if (Interlocked.Exchange(ref _identifying, 1) == 1) return;
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                SetRumble(0.6f, 0.6f);
+                await Task.Delay(350);
+                SetRumble(0, 0);
+                if (!withSound) return;
+                await Task.Delay(60);
+                foreach (var (hz, ms) in IdentifyChime)
+                {
+                    if (!IsConnected || _writer == null || !_protocol.Tone(_writer, hz, ms)) break;
+                    await Task.Delay(ms + 15);
+                }
+            }
+            catch { /* best effort */ }
+            finally { Volatile.Write(ref _identifying, 0); }
+        });
     }
 
     private void RumbleTick()

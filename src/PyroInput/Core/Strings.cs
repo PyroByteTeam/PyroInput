@@ -76,6 +76,12 @@ public static class Strings
         ["EmulateNewHint"] = (
             "A controller PyroInput hasn't seen before gets a virtual Xbox controller right away. Known controllers keep their own setting.",
             "Контроллер, которого PyroInput ещё не видел, сразу получает виртуальный контроллер Xbox. Знакомые контроллеры сохраняют свою настройку."),
+        ["IdentifyModeTitle"] = ("Identify controller with", "Опознание контроллера"),
+        ["IdentifyModeHint"] = (
+            "What the Identify button does. Sound plays a short chime through the controller's haptics, like Steam does.",
+            "Что делает кнопка «Опознать». Звук проигрывает короткую мелодию через вибромоторы контроллера, как в Steam."),
+        ["IdentifyVibration"] = ("Vibration", "Вибрация"),
+        ["IdentifyVibrationSound"] = ("Vibration + sound", "Вибрация и звук"),
         ["FlickerTitle"] = ("Input flickers in games?", "Ввод в играх мерцает или дублируется?"),
         ["FlickerText"] = (
             "Check whether the mouse cursor moves when you use the right thumbstick. If it does, Steam's desktop layout is sending mouse and keyboard input on top of PyroInput. To turn it off: Steam → Settings → Controllers → Show Advanced Settings (bottom of the menu) → Edit Desktop Layout → Edit Layout, then set every section to None for each type of control.",

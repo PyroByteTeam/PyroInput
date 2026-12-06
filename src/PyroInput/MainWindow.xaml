@@ -245,6 +245,15 @@
                                             <TextBlock Text="{v:Tr EmulateNewHint}" Style="{StaticResource Hint}" FontSize="11" />
                                         </StackPanel>
                                     </CheckBox>
+                                    <Grid Margin="0,0,0,14">
+                                        <StackPanel Margin="0,0,220,0">
+                                            <TextBlock Text="{v:Tr IdentifyModeTitle}" FontSize="12.5" />
+                                            <TextBlock Text="{v:Tr IdentifyModeHint}" Style="{StaticResource Hint}" FontSize="11" />
+                                        </StackPanel>
+                                        <ComboBox Width="200" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                  ItemsSource="{x:Static vm:MainViewModel.IdentifyModes}"
+                                                  DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Settings.IdentifyMode}" />
+                                    </Grid>
                                     <!-- Steam's desktop layout doubling input is the usual cause of flicker in non-Steam games -->
                                     <Border Background="{StaticResource Raised}" BorderBrush="{StaticResource LineStrong}" BorderThickness="1"
                                             CornerRadius="8" Padding="12,10" Margin="0,0,0,14">

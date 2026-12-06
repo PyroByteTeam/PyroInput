@@ -314,7 +314,7 @@ public sealed partial class ControllerViewModel : ObservableObject
     // ---------- commands ----------
 
     [RelayCommand]
-    private void Identify() => Endpoint.Identify();
+    private void Identify() => Endpoint.Identify(AppSettings.Current.IdentifyMode == IdentifyMode.VibrationAndSound);
 
     [RelayCommand]
     private async Task TestRumble()

@@ -7,6 +7,9 @@ namespace PyroInput.Core;
 
 public enum CloseBehavior { MinimizeToTray, Quit }
 
+/// <summary>What the Identify button does to the controller.</summary>
+public enum IdentifyMode { Vibration, VibrationAndSound }
+
 /// <summary>App-wide preferences, saved to %AppData%\PyroByte\PyroInput\settings.json.</summary>
 public sealed partial class AppSettings : ObservableObject
 {
@@ -30,6 +33,8 @@ public sealed partial class AppSettings : ObservableObject
     [ObservableProperty] public partial bool CheckUpdatesOnLaunch { get; set; } = true;
     /// <summary>New controllers (no saved profile yet) start emulating right away.</summary>
     [ObservableProperty] public partial bool EmulateNewControllers { get; set; } = true;
+    /// <summary>Identify only buzzes, or also plays a chime through the haptic actuators.</summary>
+    [ObservableProperty] public partial IdentifyMode IdentifyMode { get; set; } = IdentifyMode.Vibration;
     /// <summary>Tray notification when a controller connects or disconnects.</summary>
     [ObservableProperty] public partial bool NotifyOnConnect { get; set; } = true;
     /// <summary>UI language: "" follows Windows, otherwise "en" or "ru".</summary>
