@@ -1,0 +1,735 @@
+﻿<Window x:Class="PyroInput.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:v="clr-namespace:PyroInput.Views"
+        xmlns:vm="clr-namespace:PyroInput.ViewModels"
+        Title="PyroInput" Icon="Assets/logo.ico"
+        Width="1300" Height="860" MinWidth="1080" MinHeight="700"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource Bg}" Foreground="{StaticResource Fg}"
+        FontFamily="{StaticResource UiFont}" UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="52" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <!-- A switch row with a title and an explanation -->
+        <Style x:Key="SettingSwitch" TargetType="CheckBox" BasedOn="{StaticResource Switch}">
+            <Setter Property="Margin" Value="0,0,0,14" />
+        </Style>
+
+        <DataTemplate x:Key="ChipTemplate" DataType="{x:Type vm:ButtonRowViewModel}">
+            <Border x:Name="chip" Style="{StaticResource Pill}" Margin="0,0,6,6" Padding="10,4" Background="Transparent">
+                <TextBlock x:Name="t" Text="{Binding Name}" FontSize="11.5" Foreground="{StaticResource Muted}" />
+            </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsPressed}" Value="True">
+                    <Setter TargetName="chip" Property="Background" Value="{StaticResource Fg}" />
+                    <Setter TargetName="chip" Property="BorderBrush" Value="{StaticResource Fg}" />
+                    <Setter TargetName="t" Property="Foreground" Value="{StaticResource Bg}" />
+                    <Setter TargetName="t" Property="FontWeight" Value="SemiBold" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Border x:Name="Frame" Background="{StaticResource Bg}" BorderBrush="{StaticResource Line}" BorderThickness="1">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="52" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- ============ Title bar ============ -->
+            <Grid Grid.Row="0" Background="{StaticResource Bg}">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                    <Border Width="30" Height="30" CornerRadius="8" Background="White" ClipToBounds="True">
+                        <Image Source="Assets/logo.png" Stretch="UniformToFill" Margin="1" RenderOptions.BitmapScalingMode="HighQuality" />
+                    </Border>
+                    <TextBlock Text="PyroInput" FontSize="15" FontWeight="Bold" VerticalAlignment="Center" Margin="12,0,0,0" />
+                    <TextBlock Text="by PyroByte" FontSize="12" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="8,1,0,0" />
+
+                    <Border Style="{StaticResource Pill}" Margin="20,0,0,0" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="7" Height="7" Fill="{StaticResource Fg}" VerticalAlignment="Center"
+                                     Opacity="{Binding BusAvailable, Converter={StaticResource BoolOpacity}}" />
+                            <TextBlock Text="{Binding BusStatus}" FontSize="11.5" Margin="7,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Pill}" Margin="8,0,0,0" VerticalAlignment="Center"
+                            Visibility="{Binding SteamRunning, Converter={StaticResource BoolVis}}"
+                            ToolTip="Steam is running. If Steam Input is enabled for this controller, games will see two gamepads. Disable Steam Input for it (Steam › Settings › Controller) or close Steam while using PyroInput.">
+                        <TextBlock Text="Steam is running — see Device tab" FontSize="11.5" Foreground="{StaticResource Muted}" />
+                    </Border>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                    <Button Style="{StaticResource ChromeButton}" Command="{Binding ToggleSettingsCommand}" ToolTip="Settings" Margin="0,0,6,0">
+                        <TextBlock Text="&#xE713;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14"
+                                   Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                    </Button>
+                    <Button Style="{StaticResource ChromeButton}" Click="Minimize_Click" ToolTip="Minimize">
+                        <Path Data="M0,0 L10,0" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1" />
+                    </Button>
+                    <Button Style="{StaticResource ChromeButton}" Click="Maximize_Click" ToolTip="Maximize">
+                        <Rectangle Width="10" Height="10" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1" />
+                    </Button>
+                    <Button Style="{StaticResource ChromeButton}" Click="Close_Click" ToolTip="Close">
+                        <Path Data="M0,0 L10,10 M10,0 L0,10" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <!-- ============ Body ============ -->
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="300" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Sidebar -->
+                <Border Grid.Column="0" Background="{StaticResource Surface}" BorderBrush="{StaticResource Line}" BorderThickness="0,1,1,0">
+                    <DockPanel Margin="16,18,16,16">
+                        <StackPanel DockPanel.Dock="Top" Margin="2,0,0,14">
+                            <TextBlock Text="CONTROLLERS" Style="{StaticResource Caption}" />
+                            <TextBlock Text="{Binding ListeningText}" Style="{StaticResource Hint}" Margin="0,4,0,0" />
+                        </StackPanel>
+
+                        <StackPanel DockPanel.Dock="Bottom">
+                            <!-- Driver missing -->
+                            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,10" Padding="14"
+                                    Visibility="{Binding BusAvailable, Converter={StaticResource InvBoolVis}}">
+                                <StackPanel>
+                                    <TextBlock Text="Driver required" FontWeight="SemiBold" />
+                                    <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,10"
+                                               Text="Virtual Xbox controllers are created through the ViGEmBus driver. Install it, then restart PyroInput. Live input and tuning work without it." />
+                                    <Button Content="Get ViGEmBus" Style="{StaticResource PrimaryButton}" Command="{Binding GetDriverCommand}" HorizontalAlignment="Left" />
+                                </StackPanel>
+                            </Border>
+
+                            <UniformGrid Columns="2" Margin="0,0,0,8">
+                                <Button Content="Emulate all" Margin="0,0,4,0" Command="{Binding EmulateAllCommand}" CommandParameter="True"
+                                        IsEnabled="{Binding BusAvailable}" />
+                                <Button Content="Release all" Margin="4,0,0,0" Command="{Binding EmulateAllCommand}" CommandParameter="False" />
+                            </UniformGrid>
+                            <Button Content="Open profiles folder" Command="{Binding OpenProfilesCommand}" />
+                        </StackPanel>
+
+                        <Grid>
+                            <ListBox ItemsSource="{Binding Controllers}" SelectedItem="{Binding Selected}"
+                                     PreviewMouseDown="ControllerList_PreviewMouseDown"
+                                     Background="Transparent" BorderThickness="0" Padding="0"
+                                     ItemContainerStyle="{StaticResource ControllerListItem}"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type vm:ControllerViewModel}">
+                                        <StackPanel>
+                                            <Grid>
+                                                <TextBlock Text="{Binding DisplayName}" FontSize="13.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,0,44,0" />
+                                                <TextBlock Text="{Binding BatteryText}" HorizontalAlignment="Right" Style="{StaticResource Mono}" />
+                                            </Grid>
+                                            <TextBlock Text="{Binding ConnectionText}" Style="{StaticResource Hint}" Margin="0,3,0,8" />
+                                            <StackPanel Orientation="Horizontal">
+                                                <Ellipse Width="8" Height="8" VerticalAlignment="Center" StrokeThickness="1.5" Stroke="{StaticResource Fg}">
+                                                    <Ellipse.Style>
+                                                        <Style TargetType="Ellipse">
+                                                            <Setter Property="Fill" Value="Transparent" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsEmulating}" Value="True">
+                                                                    <Setter Property="Fill" Value="{StaticResource Fg}" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Ellipse.Style>
+                                                </Ellipse>
+                                                <TextBlock Text="{Binding VirtualText}" FontSize="11.5" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+
+                            <StackPanel VerticalAlignment="Top" Margin="2,8,0,0"
+                                        Visibility="{Binding HasControllers, Converter={StaticResource InvBoolVis}}">
+                                <TextBlock Text="Nothing connected" FontWeight="SemiBold" />
+                                <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,0"
+                                           Text="Plug in a Steam Controller, or turn one on near its wireless receiver. Original (2015) and 2026 models are supported; each one becomes its own Xbox controller." />
+                            </StackPanel>
+                        </Grid>
+                    </DockPanel>
+                </Border>
+
+                <!-- Main panel -->
+                <Grid Grid.Column="1">
+                    <!-- Empty state -->
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="420"
+                                Visibility="{Binding ShowEmpty, Converter={StaticResource BoolVis}}">
+                        <Border Width="72" Height="72" CornerRadius="18" Background="White" HorizontalAlignment="Center" ClipToBounds="True">
+                            <Image Source="Assets/logo.png" Stretch="UniformToFill" Margin="2" RenderOptions.BitmapScalingMode="HighQuality" />
+                        </Border>
+                        <TextBlock Text="Waiting for a Steam Controller" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,20,0,6" />
+                        <TextBlock Style="{StaticResource Hint}" TextAlignment="Center"
+                                   Text="PyroInput turns every connected Steam Controller into its own temporary Xbox controller. It disappears again when you release it or close the app." />
+                    </StackPanel>
+
+                    <!-- Settings page -->
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding ShowSettings, Converter={StaticResource BoolVis}}">
+                        <StackPanel Margin="28,22,28,24" MaxWidth="880" HorizontalAlignment="Left">
+                            <Grid Margin="0,0,0,18">
+                                <StackPanel>
+                                    <TextBlock Text="Settings" FontSize="24" FontWeight="SemiBold" />
+                                    <TextBlock Text="App-wide preferences. Per-controller options live on each controller's tabs." Style="{StaticResource Hint}" Margin="0,6,0,0" />
+                                </StackPanel>
+                                <Button Content="Done" Style="{StaticResource PrimaryButton}" Command="{Binding ToggleSettingsCommand}"
+                                        HorizontalAlignment="Right" VerticalAlignment="Center" />
+                            </Grid>
+
+                            <Border Style="{StaticResource CardBorder}" DataContext="{Binding Settings}">
+                                <StackPanel>
+                                    <TextBlock Text="Window &amp; tray" Style="{StaticResource SectionTitle}" />
+                                    <Grid Margin="0,10,0,16">
+                                        <StackPanel Margin="0,0,220,0">
+                                            <TextBlock Text="When I close the window" FontSize="12.5" />
+                                            <TextBlock Style="{StaticResource Hint}" FontSize="11"
+                                                       Text="Minimize to tray keeps your controllers emulated in the background. Quit unplugs every virtual controller." />
+                                        </StackPanel>
+                                        <ComboBox Width="200" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                  ItemsSource="{x:Static vm:MainViewModel.CloseBehaviors}"
+                                                  DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding CloseBehavior}" />
+                                    </Grid>
+                                    <CheckBox Style="{StaticResource SettingSwitch}" IsChecked="{Binding StartWithWindows}">
+                                        <StackPanel>
+                                            <TextBlock Text="Start with Windows" FontSize="12.5" />
+                                            <TextBlock Text="Launch PyroInput when you sign in." Style="{StaticResource Hint}" FontSize="11" />
+                                        </StackPanel>
+                                    </CheckBox>
+                                    <CheckBox Style="{StaticResource SettingSwitch}" IsChecked="{Binding StartHiddenWithWindows}"
+                                              IsEnabled="{Binding StartWithWindows}">
+                                        <StackPanel>
+                                            <TextBlock Text="Start hidden in the tray" FontSize="12.5" />
+                                            <TextBlock Text="When started with Windows, don't open the window — just start emulating." Style="{StaticResource Hint}" FontSize="11" />
+                                        </StackPanel>
+                                    </CheckBox>
+                                    <CheckBox Style="{StaticResource SettingSwitch}" IsChecked="{Binding NotifyOnConnect}" Margin="0">
+                                        <StackPanel>
+                                            <TextBlock Text="Connection notifications" FontSize="12.5" />
+                                            <TextBlock Text="Show a notification when a controller connects or disconnects while the window isn't focused." Style="{StaticResource Hint}" FontSize="11" />
+                                        </StackPanel>
+                                    </CheckBox>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource CardBorder}" Margin="0,16,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="Controllers" Style="{StaticResource SectionTitle}" />
+                                    <CheckBox Style="{StaticResource SettingSwitch}" IsChecked="{Binding Settings.EmulateNewControllers}" Margin="0,10,0,14">
+                                        <StackPanel>
+                                            <TextBlock Text="Emulate new controllers automatically" FontSize="12.5" />
+                                            <TextBlock Text="A controller PyroInput hasn't seen before gets a virtual Xbox controller right away. Known controllers keep their own setting." Style="{StaticResource Hint}" FontSize="11" />
+                                        </StackPanel>
+                                    </CheckBox>
+                                    <Grid>
+                                        <StackPanel Margin="0,0,220,0">
+                                            <TextBlock Text="Virtual controller driver" FontSize="12.5" />
+                                            <TextBlock Text="{Binding BusStatus}" Style="{StaticResource Hint}" FontSize="11" />
+                                        </StackPanel>
+                                        <Button Content="Get ViGEmBus" Command="{Binding GetDriverCommand}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource CardBorder}" Margin="0,16,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="Data" Style="{StaticResource SectionTitle}" />
+                                    <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,12"
+                                               Text="Each controller's mapping and sensitivity is saved as its own profile, keyed by serial number and receiver slot." />
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Content="Open profiles folder" Command="{Binding OpenProfilesCommand}" Margin="0,0,8,0" />
+                                        <Button Content="Open data folder" Command="{Binding OpenDataFolderCommand}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource CardBorder}" Margin="0,16,0,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <Border Width="44" Height="44" CornerRadius="11" Background="White" ClipToBounds="True">
+                                        <Image Source="Assets/logo.png" Stretch="UniformToFill" Margin="1" RenderOptions.BitmapScalingMode="HighQuality" />
+                                    </Border>
+                                    <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock FontSize="14" FontWeight="SemiBold">
+                                            <Run Text="PyroInput " /><Run Text="{Binding Version, Mode=OneWay}" Foreground="{StaticResource Muted}" />
+                                        </TextBlock>
+                                        <TextBlock Text="Steam Controller → Xbox controller bridge. Made by the PyroByte team." Style="{StaticResource Hint}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <DockPanel DataContext="{Binding Selected}" Margin="28,22,28,20"
+                               Visibility="{Binding DataContext.ShowController, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolVis}}">
+
+                        <!-- Header -->
+                        <Grid DockPanel.Dock="Top" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="{Binding DisplayName}" FontSize="24" FontWeight="SemiBold" />
+                                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                    <TextBlock Text="{Binding Model}" Style="{StaticResource Hint}" />
+                                    <TextBlock Text="  ·  " Style="{StaticResource Hint}" />
+                                    <TextBlock Text="{Binding ConnectionText}" Style="{StaticResource Hint}" />
+                                    <Border Style="{StaticResource Pill}" Margin="12,0,0,0" Padding="8,1"
+                                            Visibility="{Binding BatteryText, Converter={StaticResource StrVis}}">
+                                        <TextBlock Style="{StaticResource Mono}">
+                                            <Run Text="Battery " /><Run Text="{Binding BatteryText, Mode=OneWay}" Foreground="White" />
+                                        </TextBlock>
+                                    </Border>
+                                    <Border Style="{StaticResource Pill}" Margin="6,0,0,0" Padding="8,1">
+                                        <TextBlock Text="{Binding RateText}" Style="{StaticResource Mono}" />
+                                    </Border>
+                                </StackPanel>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <Button Content="Identify" Command="{Binding IdentifyCommand}" Margin="0,0,16,0"
+                                        ToolTip="Buzz this controller so you can tell which one it is" />
+                                <Border Style="{StaticResource CardBorder}" Padding="14,8" CornerRadius="8">
+                                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Profile.EmulationEnabled}">
+                                        <StackPanel>
+                                            <TextBlock Text="Emulate Xbox controller" FontSize="12.5" FontWeight="SemiBold" />
+                                            <TextBlock Text="{Binding VirtualText}" Style="{StaticResource Hint}" FontSize="11" />
+                                        </StackPanel>
+                                    </CheckBox>
+                                </Border>
+                            </StackPanel>
+                        </Grid>
+
+                        <TabControl>
+                            <!-- ======== LIVE ======== -->
+                            <TabItem Header="Live">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="3*" />
+                                                <ColumnDefinition Width="16" />
+                                                <ColumnDefinition Width="2*" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <Border Style="{StaticResource CardBorder}">
+                                                <StackPanel>
+                                                    <TextBlock Text="Physical controller" Style="{StaticResource SectionTitle}" />
+                                                    <TextBlock Text="Raw positions straight from the hardware." Style="{StaticResource Hint}" Margin="0,0,0,14" />
+                                                    <UniformGrid Rows="1">
+                                                        <StackPanel Margin="0,0,10,0">
+                                                            <v:StickView Height="130" X="{Binding LeftStickX}" Y="{Binding LeftStickY}" ShowOutput="False"
+                                                                         Deadzone="{Binding Profile.LeftStick.Deadzone}" />
+                                                            <TextBlock Text="LEFT STICK" Style="{StaticResource Caption}" HorizontalAlignment="Center" Margin="0,8,0,0" />
+                                                        </StackPanel>
+                                                        <StackPanel Margin="0,0,10,0" Visibility="{Binding IsTriton, Converter={StaticResource BoolVis}}">
+                                                            <v:StickView Height="130" X="{Binding RightStickX}" Y="{Binding RightStickY}" ShowOutput="False"
+                                                                         Deadzone="{Binding Profile.RightStick.Deadzone}" />
+                                                            <TextBlock Text="RIGHT STICK" Style="{StaticResource Caption}" HorizontalAlignment="Center" Margin="0,8,0,0" />
+                                                        </StackPanel>
+                                                        <StackPanel Margin="0,0,10,0">
+                                                            <v:StickView Height="130" IsSquare="True" X="{Binding LeftPadX}" Y="{Binding LeftPadY}"
+                                                                         IsActive="{Binding LeftPadTouched}" ShowOutput="False" />
+                                                            <TextBlock Text="LEFT PAD" Style="{StaticResource Caption}" HorizontalAlignment="Center" Margin="0,8,0,0" />
+                                                        </StackPanel>
+                                                        <StackPanel>
+                                                            <v:StickView Height="130" IsSquare="True" X="{Binding RightPadX}" Y="{Binding RightPadY}"
+                                                                         IsActive="{Binding RightPadTouched}" ShowOutput="False" />
+                                                            <TextBlock Text="RIGHT PAD" Style="{StaticResource Caption}" HorizontalAlignment="Center" Margin="0,8,0,0" />
+                                                        </StackPanel>
+                                                    </UniformGrid>
+
+                                                    <Grid Margin="0,20,0,0">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="90" />
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="54" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <Grid.RowDefinitions>
+                                                            <RowDefinition Height="26" />
+                                                            <RowDefinition Height="8" />
+                                                            <RowDefinition Height="26" />
+                                                        </Grid.RowDefinitions>
+                                                        <TextBlock Text="LEFT TRIGGER" Style="{StaticResource Caption}" VerticalAlignment="Center" />
+                                                        <v:TriggerBar Grid.Column="1" Value="{Binding LeftTrigger}" Output="{Binding OutLeftTrigger}"
+                                                                      Deadzone="{Binding Profile.LeftTrigger.Deadzone}" Limit="{Binding Profile.LeftTrigger.MaxRange}" />
+                                                        <TextBlock Grid.Column="2" Text="{Binding LeftTrigger, StringFormat={}{0:P0}}" Style="{StaticResource Mono}"
+                                                                   HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                                        <TextBlock Grid.Row="2" Text="RIGHT TRIGGER" Style="{StaticResource Caption}" VerticalAlignment="Center" />
+                                                        <v:TriggerBar Grid.Row="2" Grid.Column="1" Value="{Binding RightTrigger}" Output="{Binding OutRightTrigger}"
+                                                                      Deadzone="{Binding Profile.RightTrigger.Deadzone}" Limit="{Binding Profile.RightTrigger.MaxRange}" />
+                                                        <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding RightTrigger, StringFormat={}{0:P0}}" Style="{StaticResource Mono}"
+                                                                   HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                                    </Grid>
+                                                    <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,0" FontSize="11"
+                                                               Text="Grey = how far you pull. White = what the game receives after your trigger settings." />
+                                                </StackPanel>
+                                            </Border>
+
+                                            <Border Grid.Column="2" Style="{StaticResource CardBorder}">
+                                                <StackPanel>
+                                                    <TextBlock Text="Virtual Xbox output" Style="{StaticResource SectionTitle}" />
+                                                    <TextBlock Text="Exactly what games see, after remapping and sensitivity." Style="{StaticResource Hint}" Margin="0,0,0,14" />
+                                                    <UniformGrid Rows="1">
+                                                        <StackPanel Margin="0,0,10,0">
+                                                            <v:StickView Height="130" X="{Binding OutLeftX}" Y="{Binding OutLeftY}" OutX="{Binding OutLeftX}" OutY="{Binding OutLeftY}" />
+                                                            <TextBlock Text="LEFT STICK" Style="{StaticResource Caption}" HorizontalAlignment="Center" Margin="0,8,0,0" />
+                                                        </StackPanel>
+                                                        <StackPanel>
+                                                            <v:StickView Height="130" X="{Binding OutRightX}" Y="{Binding OutRightY}" OutX="{Binding OutRightX}" OutY="{Binding OutRightY}" />
+                                                            <TextBlock Text="RIGHT STICK" Style="{StaticResource Caption}" HorizontalAlignment="Center" Margin="0,8,0,0" />
+                                                        </StackPanel>
+                                                    </UniformGrid>
+                                                    <Grid Margin="0,20,0,0">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="30" />
+                                                            <ColumnDefinition Width="*" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <Grid.RowDefinitions>
+                                                            <RowDefinition Height="26" />
+                                                            <RowDefinition Height="8" />
+                                                            <RowDefinition Height="26" />
+                                                        </Grid.RowDefinitions>
+                                                        <TextBlock Text="LT" Style="{StaticResource Caption}" VerticalAlignment="Center" />
+                                                        <v:TriggerBar Grid.Column="1" Value="{Binding OutLeftTrigger}" Output="{Binding OutLeftTrigger}" />
+                                                        <TextBlock Grid.Row="2" Text="RT" Style="{StaticResource Caption}" VerticalAlignment="Center" />
+                                                        <v:TriggerBar Grid.Row="2" Grid.Column="1" Value="{Binding OutRightTrigger}" Output="{Binding OutRightTrigger}" />
+                                                    </Grid>
+                                                    <TextBlock Text="BUTTONS" Style="{StaticResource Caption}" Margin="0,16,0,4" />
+                                                    <TextBlock Text="{Binding OutButtonsText}" FontFamily="{StaticResource MonoFont}" FontSize="12" TextWrapping="Wrap" />
+                                                </StackPanel>
+                                            </Border>
+                                        </Grid>
+
+                                        <Border Style="{StaticResource CardBorder}" Margin="0,16,0,0">
+                                            <StackPanel>
+                                                <TextBlock Text="Buttons" Style="{StaticResource SectionTitle}" />
+                                                <TextBlock Text="Lights up while held. Touch-sensitive surfaces are listed too." Style="{StaticResource Hint}" Margin="0,0,0,12" />
+                                                <ItemsControl ItemsSource="{Binding Buttons}" ItemTemplate="{StaticResource ChipTemplate}">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate>
+                                                            <WrapPanel />
+                                                        </ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                </ItemsControl>
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+                                </ScrollViewer>
+                            </TabItem>
+
+                            <!-- ======== REMAP ======== -->
+                            <TabItem Header="Remap">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="16" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <Border Style="{StaticResource CardBorder}" VerticalAlignment="Top">
+                                            <StackPanel>
+                                                <TextBlock Text="Buttons" Style="{StaticResource SectionTitle}" />
+                                                <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,12"
+                                                           Text="Press a button on the controller to highlight its row, then pick what the virtual Xbox controller should do." />
+                                                <ItemsControl ItemsSource="{Binding Buttons}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate DataType="{x:Type vm:ButtonRowViewModel}">
+                                                            <Border x:Name="row" CornerRadius="6" Padding="10,5" Margin="0,0,0,2" BorderThickness="1" BorderBrush="Transparent">
+                                                                <Grid>
+                                                                    <Grid.ColumnDefinitions>
+                                                                        <ColumnDefinition Width="*" />
+                                                                        <ColumnDefinition Width="Auto" />
+                                                                        <ColumnDefinition Width="190" />
+                                                                    </Grid.ColumnDefinitions>
+                                                                    <TextBlock x:Name="name" Text="{Binding Name}" VerticalAlignment="Center" FontSize="12.5" />
+                                                                    <TextBlock Grid.Column="1" Text="→" Foreground="{StaticResource Dim}" Margin="10,0" VerticalAlignment="Center" />
+                                                                    <ComboBox Grid.Column="2"
+                                                                              ItemsSource="{x:Static vm:ControllerViewModel.XboxTargets}"
+                                                                              DisplayMemberPath="Label" SelectedValuePath="Value"
+                                                                              SelectedValue="{Binding Target}" />
+                                                                </Grid>
+                                                            </Border>
+                                                            <DataTemplate.Triggers>
+                                                                <DataTrigger Binding="{Binding IsPressed}" Value="True">
+                                                                    <Setter TargetName="row" Property="BorderBrush" Value="{StaticResource Fg}" />
+                                                                    <Setter TargetName="row" Property="Background" Value="{StaticResource Raised}" />
+                                                                    <Setter TargetName="name" Property="FontWeight" Value="SemiBold" />
+                                                                </DataTrigger>
+                                                            </DataTemplate.Triggers>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </StackPanel>
+                                        </Border>
+
+                                        <StackPanel Grid.Column="2">
+                                            <Border Style="{StaticResource CardBorder}">
+                                                <StackPanel>
+                                                    <TextBlock Text="Sticks &amp; trackpads" Style="{StaticResource SectionTitle}" />
+                                                    <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,12"
+                                                               Text="Send any stick or pad to either virtual stick or the D-pad. Two sources on one stick: the larger deflection wins." />
+                                                    <ItemsControl ItemsSource="{Binding Analogs}">
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate DataType="{x:Type vm:AnalogRowViewModel}">
+                                                                <Grid Margin="10,4,10,8">
+                                                                    <Grid.ColumnDefinitions>
+                                                                        <ColumnDefinition Width="*" />
+                                                                        <ColumnDefinition Width="190" />
+                                                                    </Grid.ColumnDefinitions>
+                                                                    <StackPanel VerticalAlignment="Center">
+                                                                        <TextBlock Text="{Binding Name}" FontSize="12.5" />
+                                                                        <TextBlock Text="{Binding Hint}" Style="{StaticResource Hint}" FontSize="11" />
+                                                                    </StackPanel>
+                                                                    <ComboBox Grid.Column="1" ItemsSource="{x:Static vm:ControllerViewModel.StickTargets}"
+                                                                              DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Target}" />
+                                                                </Grid>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                    <CheckBox Style="{StaticResource Switch}" Margin="10,8,10,0" IsChecked="{Binding Profile.PadDpadRequiresClick}">
+                                                        <StackPanel>
+                                                            <TextBlock Text="Pad D-pad needs a click" FontSize="12.5" />
+                                                            <TextBlock Text="When a trackpad is mapped to the D-pad, only register while it's pressed down." Style="{StaticResource Hint}" FontSize="11" />
+                                                        </StackPanel>
+                                                    </CheckBox>
+                                                </StackPanel>
+                                            </Border>
+
+                                            <Border Style="{StaticResource CardBorder}" Margin="0,16,0,0">
+                                                <StackPanel>
+                                                    <TextBlock Text="Triggers" Style="{StaticResource SectionTitle}" />
+                                                    <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,12"
+                                                               Text="Swap or disable the analog triggers. The full-pull click of each trigger is remappable as a button on the left." />
+                                                    <ItemsControl ItemsSource="{Binding Triggers}">
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate DataType="{x:Type vm:TriggerRowViewModel}">
+                                                                <Grid Margin="10,4,10,6">
+                                                                    <Grid.ColumnDefinitions>
+                                                                        <ColumnDefinition Width="*" />
+                                                                        <ColumnDefinition Width="190" />
+                                                                    </Grid.ColumnDefinitions>
+                                                                    <TextBlock Text="{Binding Name}" FontSize="12.5" VerticalAlignment="Center" />
+                                                                    <ComboBox Grid.Column="1" ItemsSource="{x:Static vm:ControllerViewModel.TriggerTargets}"
+                                                                              DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Target}" />
+                                                                </Grid>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                </StackPanel>
+                                            </Border>
+
+                                            <Button Content="Reset mapping to defaults" Command="{Binding ResetBindingsCommand}" HorizontalAlignment="Left" Margin="0,16,0,0" />
+                                        </StackPanel>
+                                    </Grid>
+                                </ScrollViewer>
+                            </TabItem>
+
+                            <!-- ======== SENSITIVITY ======== -->
+                            <TabItem Header="Sensitivity">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="16" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <!-- Sticks / pads -->
+                                        <Border Style="{StaticResource CardBorder}" VerticalAlignment="Top">
+                                            <StackPanel>
+                                                <Grid Margin="0,0,0,12">
+                                                    <TextBlock Text="Sticks &amp; pads" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" />
+                                                    <ComboBox Width="170" HorizontalAlignment="Right" ItemsSource="{Binding SensitivitySources}"
+                                                              DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding SelectedSource}" />
+                                                </Grid>
+                                                <Grid Height="190">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="190" />
+                                                        <ColumnDefinition Width="14" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <v:StickView X="{Binding SelX}" Y="{Binding SelY}" OutX="{Binding SelOutX}" OutY="{Binding SelOutY}"
+                                                                 Deadzone="{Binding SelectedSettings.Deadzone}" />
+                                                    <v:CurveView Grid.Column="2" Settings="{Binding SelectedSettings}" Input="{Binding SelMagnitude}" />
+                                                </Grid>
+                                                <TextBlock Style="{StaticResource Hint}" FontSize="11" Margin="0,8,0,16"
+                                                           Text="Ring = physical position · dot = output · dashed circle = deadzone. Move the stick to test the curve live." />
+
+                                                <StackPanel DataContext="{Binding SelectedSettings}">
+                                                    <v:LabeledSlider Label="Deadzone" Minimum="0" Maximum="0.5" Value="{Binding Deadzone}"
+                                                                     Hint="Ignore small movements near the center (stick drift, resting thumb)." />
+                                                    <v:LabeledSlider Label="Outer limit" Minimum="0.5" Maximum="1" Value="{Binding OuterLimit}"
+                                                                     Hint="How far you must push to reach 100%. Lower = full speed sooner." />
+                                                    <v:LabeledSlider Label="Response curve" Minimum="0.3" Maximum="3" AsPercent="False" Value="{Binding Curve}"
+                                                                     Hint="Below 1 = snappy. Above 1 = finer control near the center (aiming)." />
+                                                    <v:LabeledSlider Label="Sensitivity" Minimum="0.25" Maximum="3" AsPercent="False" Value="{Binding Sensitivity}"
+                                                                     Hint="Multiplies the output. Useful for trackpads used as a stick." />
+                                                    <UniformGrid Columns="2" Margin="0,4,0,0">
+                                                        <CheckBox Style="{StaticResource Switch}" Content="Invert X" IsChecked="{Binding InvertX}" Margin="0,0,16,0" />
+                                                        <CheckBox Style="{StaticResource Switch}" Content="Invert Y" IsChecked="{Binding InvertY}" />
+                                                    </UniformGrid>
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Border>
+
+                                        <!-- Triggers + rumble -->
+                                        <StackPanel Grid.Column="2">
+                                            <Border Style="{StaticResource CardBorder}">
+                                                <StackPanel>
+                                                    <TextBlock Text="Trigger response" Style="{StaticResource SectionTitle}" />
+                                                    <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,14"
+                                                               Text="Shape how each analog trigger feels in game: deadzone, shorter throw, curve, or a hair trigger that fires instantly." />
+
+                                                    <!-- Left trigger -->
+                                                    <Grid Margin="0,0,0,8">
+                                                        <TextBlock Text="LEFT TRIGGER" Style="{StaticResource Caption}" VerticalAlignment="Center" />
+                                                        <ComboBox Width="140" HorizontalAlignment="Right" ItemsSource="{x:Static vm:ControllerViewModel.TriggerModes}"
+                                                                  DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Profile.LeftTrigger.Mode}" />
+                                                    </Grid>
+                                                    <Grid Height="120" Margin="0,0,0,10">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="12" />
+                                                            <ColumnDefinition Width="150" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <StackPanel VerticalAlignment="Center">
+                                                            <v:TriggerBar Height="26" Value="{Binding LeftTrigger}" Output="{Binding OutLeftTrigger}"
+                                                                          Deadzone="{Binding Profile.LeftTrigger.Deadzone}" Limit="{Binding Profile.LeftTrigger.MaxRange}" />
+                                                            <TextBlock Style="{StaticResource Mono}" Margin="0,6,0,0">
+                                                                <Run Text="pull " /><Run Text="{Binding LeftTrigger, StringFormat={}{0:P0}, Mode=OneWay}" Foreground="White" />
+                                                                <Run Text="  →  out " /><Run Text="{Binding OutLeftTrigger, StringFormat={}{0:P0}, Mode=OneWay}" Foreground="White" />
+                                                            </TextBlock>
+                                                        </StackPanel>
+                                                        <v:CurveView Grid.Column="2" Settings="{Binding Profile.LeftTrigger}" Input="{Binding LeftTrigger}" />
+                                                    </Grid>
+                                                    <StackPanel DataContext="{Binding Profile.LeftTrigger}">
+                                                        <StackPanel Visibility="{Binding Mode, Converter={StaticResource EqVis}, ConverterParameter=Analog}">
+                                                            <v:LabeledSlider Label="Deadzone" Minimum="0" Maximum="0.5" Value="{Binding Deadzone}" />
+                                                            <v:LabeledSlider Label="Max range (shorter throw)" Minimum="0.2" Maximum="1" Value="{Binding MaxRange}" />
+                                                            <v:LabeledSlider Label="Response curve" Minimum="0.3" Maximum="3" AsPercent="False" Value="{Binding Curve}" />
+                                                        </StackPanel>
+                                                        <v:LabeledSlider Label="Actuation point" Minimum="0.01" Maximum="0.9" Value="{Binding HairThreshold}"
+                                                                         Hint="Output jumps to 100% once the trigger passes this point."
+                                                                         Visibility="{Binding Mode, Converter={StaticResource EqVis}, ConverterParameter=HairTrigger}" />
+                                                    </StackPanel>
+
+                                                    <Border Height="1" Background="{StaticResource Line}" Margin="0,6,0,16" />
+
+                                                    <!-- Right trigger -->
+                                                    <Grid Margin="0,0,0,8">
+                                                        <TextBlock Text="RIGHT TRIGGER" Style="{StaticResource Caption}" VerticalAlignment="Center" />
+                                                        <ComboBox Width="140" HorizontalAlignment="Right" ItemsSource="{x:Static vm:ControllerViewModel.TriggerModes}"
+                                                                  DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Profile.RightTrigger.Mode}" />
+                                                    </Grid>
+                                                    <Grid Height="120" Margin="0,0,0,10">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="12" />
+                                                            <ColumnDefinition Width="150" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <StackPanel VerticalAlignment="Center">
+                                                            <v:TriggerBar Height="26" Value="{Binding RightTrigger}" Output="{Binding OutRightTrigger}"
+                                                                          Deadzone="{Binding Profile.RightTrigger.Deadzone}" Limit="{Binding Profile.RightTrigger.MaxRange}" />
+                                                            <TextBlock Style="{StaticResource Mono}" Margin="0,6,0,0">
+                                                                <Run Text="pull " /><Run Text="{Binding RightTrigger, StringFormat={}{0:P0}, Mode=OneWay}" Foreground="White" />
+                                                                <Run Text="  →  out " /><Run Text="{Binding OutRightTrigger, StringFormat={}{0:P0}, Mode=OneWay}" Foreground="White" />
+                                                            </TextBlock>
+                                                        </StackPanel>
+                                                        <v:CurveView Grid.Column="2" Settings="{Binding Profile.RightTrigger}" Input="{Binding RightTrigger}" />
+                                                    </Grid>
+                                                    <StackPanel DataContext="{Binding Profile.RightTrigger}">
+                                                        <StackPanel Visibility="{Binding Mode, Converter={StaticResource EqVis}, ConverterParameter=Analog}">
+                                                            <v:LabeledSlider Label="Deadzone" Minimum="0" Maximum="0.5" Value="{Binding Deadzone}" />
+                                                            <v:LabeledSlider Label="Max range (shorter throw)" Minimum="0.2" Maximum="1" Value="{Binding MaxRange}" />
+                                                            <v:LabeledSlider Label="Response curve" Minimum="0.3" Maximum="3" AsPercent="False" Value="{Binding Curve}" />
+                                                        </StackPanel>
+                                                        <v:LabeledSlider Label="Actuation point" Minimum="0.01" Maximum="0.9" Value="{Binding HairThreshold}"
+                                                                         Hint="Output jumps to 100% once the trigger passes this point."
+                                                                         Visibility="{Binding Mode, Converter={StaticResource EqVis}, ConverterParameter=HairTrigger}" />
+                                                    </StackPanel>
+                                                </StackPanel>
+                                            </Border>
+
+                                            <Border Style="{StaticResource CardBorder}" Margin="0,16,0,0">
+                                                <StackPanel>
+                                                    <TextBlock Text="Rumble" Style="{StaticResource SectionTitle}" />
+                                                    <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,12"
+                                                               Text="Game rumble is forwarded to the controller's haptics: heavy motor → left, light motor → right." />
+                                                    <v:LabeledSlider Label="Strength" Minimum="0" Maximum="1" Value="{Binding Profile.RumbleStrength}" />
+                                                    <Button Content="Test rumble" Command="{Binding TestRumbleCommand}" HorizontalAlignment="Left" />
+                                                </StackPanel>
+                                            </Border>
+
+                                            <Button Content="Reset sensitivity to defaults" Command="{Binding ResetSensitivityCommand}" HorizontalAlignment="Left" Margin="0,16,0,0" />
+                                        </StackPanel>
+                                    </Grid>
+                                </ScrollViewer>
+                            </TabItem>
+
+                            <!-- ======== DEVICE ======== -->
+                            <TabItem Header="Device">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="16" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <Border Style="{StaticResource CardBorder}">
+                                                <StackPanel>
+                                                    <TextBlock Text="This controller" Style="{StaticResource SectionTitle}" />
+                                                    <TextBlock Text="NICKNAME" Style="{StaticResource Caption}" Margin="0,10,0,6" />
+                                                    <TextBox Text="{Binding Profile.Nickname, UpdateSourceTrigger=PropertyChanged}" />
+                                                    <TextBlock Text="Shown in the sidebar — handy with several controllers." Style="{StaticResource Hint}" FontSize="11" Margin="0,4,0,16" />
+
+                                                    <CheckBox Style="{StaticResource SettingSwitch}" IsChecked="{Binding Profile.RestoreLizardOnExit}">
+                                                        <StackPanel>
+                                                            <TextBlock Text="Restore mouse/keyboard mode on release" FontSize="12.5" />
+                                                            <TextBlock Style="{StaticResource Hint}" FontSize="11"
+                                                                       Text="PyroInput turns off the controller's built-in mouse &amp; keyboard emulation while it runs. Turn this on to give it back when you close the app." />
+                                                        </StackPanel>
+                                                    </CheckBox>
+
+                                                    <TextBlock Text="HARDWARE" Style="{StaticResource Caption}" Margin="0,6,0,6" />
+                                                    <TextBlock Text="{Binding DeviceInfo}" Style="{StaticResource Mono}" TextWrapping="Wrap" />
+                                                    <TextBlock Text="{Binding DevicePath}" Style="{StaticResource Mono}" TextWrapping="Wrap" Margin="0,6,0,0" FontSize="10" Foreground="{StaticResource Dim}" />
+                                                    <TextBlock Style="{StaticResource Mono}" Margin="0,6,0,0" FontSize="10" Foreground="{StaticResource Dim}">
+                                                        <Run Text="Profile: " /><Run Text="{Binding ProfileKey, Mode=OneWay}" />
+                                                    </TextBlock>
+                                                </StackPanel>
+                                            </Border>
+                                        </StackPanel>
+
+                                        <Border Grid.Column="2" Style="{StaticResource CardBorder}" VerticalAlignment="Top">
+                                            <StackPanel>
+                                                <TextBlock Text="How it works" Style="{StaticResource SectionTitle}" />
+                                                <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0"
+                                                           Text="PyroInput reads the controller directly over USB/Bluetooth/receiver and plugs in a separate virtual Xbox controller for it through ViGEmBus. Games only see that virtual controller, which exists until you turn emulation off or close the app." />
+                                                <TextBlock Text="Avoid double input" FontWeight="SemiBold" Margin="0,16,0,4" />
+                                                <TextBlock Style="{StaticResource Hint}"
+                                                           Text="Steam creates its own virtual controller when Steam Input is on. While using PyroInput, disable Steam Input for this controller (Steam › Settings › Controller), or close Steam, so games don't receive every press twice." />
+                                                <TextBlock Text="Several controllers" FontWeight="SemiBold" Margin="0,16,0,4" />
+                                                <TextBlock Style="{StaticResource Hint}"
+                                                           Text="Each controller — cabled, Bluetooth, or on a receiver slot — gets its own virtual pad and its own saved profile. XInput games support up to 4 pads." />
+                                                <TextBlock Text="About “adaptive” triggers" FontWeight="SemiBold" Margin="0,16,0,4" />
+                                                <TextBlock Style="{StaticResource Hint}"
+                                                           Text="Steam Controller triggers are analog with a full-pull click, without motorised resistance. The Sensitivity tab shapes their response (deadzone, throw, curve, hair trigger) instead." />
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                </ScrollViewer>
+                            </TabItem>
+                        </TabControl>
+                    </DockPanel>
+                </Grid>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>
