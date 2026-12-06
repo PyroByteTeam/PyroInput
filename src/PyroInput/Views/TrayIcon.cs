@@ -18,6 +18,7 @@ public sealed class TrayIcon : IDisposable
     private readonly MainWindow _window;
     private readonly MainViewModel _vm;
     private readonly ContextMenu _menu = new();
+    private Action? _onBalloonClick;
 
     public TrayIcon(MainWindow window, MainViewModel vm)
     {
@@ -33,13 +34,18 @@ public sealed class TrayIcon : IDisposable
             else if (e.Button == Forms.MouseButtons.Right) ShowMenu();
         };
 
+        _icon.BalloonTipClicked += (_, _) => (_onBalloonClick ?? _window.ShowFromTray)();
+        _icon.BalloonTipClosed += (_, _) => _onBalloonClick = null;
+
         _vm.ControllerShown += c => Notify(Loc.T("ControllerConnected"), $"{c.DisplayName} · {c.ConnectionText}");
         _vm.ControllerHidden += c => Notify(Loc.T("ControllerDisconnected"), c.DisplayName);
     }
 
-    public void Notify(string title, string text, bool force = false)
+    /// <param name="onClick">What clicking the balloon does; opens the window by default.</param>
+    public void Notify(string title, string text, bool force = false, Action? onClick = null)
     {
         if (!force && (!AppSettings.Current.NotifyOnConnect || _window.IsActive)) return;
+        _onBalloonClick = onClick;
         _icon.ShowBalloonTip(3000, title, text, Forms.ToolTipIcon.None);
     }
 

@@ -1,7 +1,21 @@
+# Build output
 bin/
 obj/
-.vs/
-*.user
 artifacts/
-docs/
 src/PyroInput.Setup/payload.zip
+TestResults/
+
+# IDE and user files
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+*.DotSettings.user
+
+# OS files
+Thumbs.db
+desktop.ini
+.DS_Store
+
+docs/

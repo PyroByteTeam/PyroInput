@@ -1,6 +1,5 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
-using System.Reflection;
 using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -29,6 +28,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [ObservableProperty] public partial bool SteamRunning { get; set; }
     [ObservableProperty] public partial string ListeningText { get; set; } = Loc.T("Scanning");
     [ObservableProperty] public partial bool ShowSettings { get; set; }
+    /// <summary>The "update in the app or download it" choice is open.</summary>
+    [ObservableProperty] public partial bool ShowUpdatePrompt { get; set; }
 
     public AppSettings Settings => AppSettings.Current;
 
@@ -46,8 +47,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         new("ru", () => "Русский"),
     ];
 
-    public string Version { get; } =
-        Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0] ?? "1.0.0";
+    public string Version => Updater.CurrentVersionText;
+    public Updater Updates => Updater.Instance;
 
     public bool HasControllers => Controllers.Count > 0;
     public bool HasSelection => Selected != null;
@@ -130,6 +131,29 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     [RelayCommand]
     private void ToggleSettings() => ShowSettings = !ShowSettings;
+
+    [RelayCommand]
+    private static async Task CheckForUpdates() => await Updater.Instance.CheckAsync();
+
+    [RelayCommand]
+    private void PromptUpdate() => ShowUpdatePrompt = Updater.Instance.HasUpdate;
+
+    [RelayCommand]
+    private void CancelUpdate() => ShowUpdatePrompt = false;
+
+    /// <param name="mode">"Automatic" or "Manual", from the prompt's buttons.</param>
+    [RelayCommand]
+    private async Task ApplyUpdate(string? mode)
+    {
+        ShowUpdatePrompt = false;
+        await Updater.Instance.ApplyAsync(Enum.TryParse<UpdateMode>(mode, out var m) ? m : UpdateMode.Manual);
+    }
+
+    [RelayCommand]
+    private static void OpenReleaseNotes()
+    {
+        if (Updater.Instance.Available is { } u) Open(u.PageUrl);
+    }
 
     [RelayCommand]
     private static void GetDriver() => Open("https://github.com/nefarius/ViGEmBus/releases/latest");

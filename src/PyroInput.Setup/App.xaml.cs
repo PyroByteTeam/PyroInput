@@ -18,6 +18,9 @@ public partial class App : Application
         var window = new MainWindow(startWithUninstall: e.Args.Contains("--uninstall", StringComparer.OrdinalIgnoreCase));
         MainWindow = window;
         window.Show();
+
+        // Started by the app's automatic updater: update the existing install right away, then relaunch it.
+        if (e.Args.Contains("--update", StringComparer.OrdinalIgnoreCase)) window.StartAutoUpdate();
     }
 
     protected override void OnExit(ExitEventArgs e)

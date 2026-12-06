@@ -264,18 +264,51 @@
                                 </StackPanel>
                             </Border>
 
-                            <Border Style="{StaticResource CardBorder}" Margin="0,16,0,0">
-                                <StackPanel Orientation="Horizontal">
-                                    <Border Width="44" Height="44" CornerRadius="11" RenderOptions.BitmapScalingMode="HighQuality">
-                                        <Border.Background><ImageBrush ImageSource="Assets/logo.png" Stretch="UniformToFill" /></Border.Background>
-                                    </Border>
-                                    <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
-                                        <TextBlock FontSize="14" FontWeight="SemiBold">
-                                            <Run Text="PyroInput " /><Run Text="{Binding Version, Mode=OneWay}" Foreground="{StaticResource Muted}" />
-                                        </TextBlock>
-                                        <TextBlock Text="{v:Tr AboutLine}" Style="{StaticResource Hint}" />
-                                    </StackPanel>
+                            <Border Style="{StaticResource CardBorder}" Margin="0,16,0,0" DataContext="{Binding Settings}">
+                                <StackPanel>
+                                    <TextBlock Text="{v:Tr Updates}" Style="{StaticResource SectionTitle}" />
+                                    <CheckBox Style="{StaticResource SettingSwitch}" IsChecked="{Binding CheckUpdatesOnLaunch}" Margin="0,10,0,0">
+                                        <StackPanel>
+                                            <TextBlock Text="{v:Tr CheckOnLaunch}" FontSize="12.5" />
+                                            <TextBlock Text="{v:Tr CheckOnLaunchHint}" Style="{StaticResource Hint}" FontSize="11" />
+                                        </StackPanel>
+                                    </CheckBox>
                                 </StackPanel>
+                            </Border>
+
+                            <!-- About: version, plus checking for updates. Update opens the install choice below. -->
+                            <Border Style="{StaticResource CardBorder}" Margin="0,16,0,0">
+                                <Grid>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,300,0">
+                                        <Border Width="44" Height="44" CornerRadius="11" RenderOptions.BitmapScalingMode="HighQuality">
+                                            <Border.Background><ImageBrush ImageSource="Assets/logo.png" Stretch="UniformToFill" /></Border.Background>
+                                        </Border>
+                                        <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                                            <TextBlock FontSize="14" FontWeight="SemiBold">
+                                                <Run Text="PyroInput " /><Run Text="{Binding Version, Mode=OneWay}" Foreground="{StaticResource Muted}" />
+                                            </TextBlock>
+                                            <TextBlock Text="{v:Tr AboutLine}" Style="{StaticResource Hint}" />
+                                            <TextBlock Text="{Binding Updates.StatusText}" Style="{StaticResource Hint}" Margin="0,4,0,0" TextWrapping="Wrap"
+                                                       Visibility="{Binding Updates.StatusText, Converter={StaticResource StrVis}}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                        <StackPanel.Resources>
+                                            <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Updates.IsBusy}" Value="True">
+                                                        <Setter Property="IsEnabled" Value="False" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </StackPanel.Resources>
+                                        <Button Content="{v:Tr ReleaseNotes}" Command="{Binding OpenReleaseNotesCommand}" Margin="0,0,8,0"
+                                                Visibility="{Binding Updates.HasUpdate, Converter={StaticResource BoolVis}}" />
+                                        <Button Content="{v:Tr UpdateButton}" Style="{StaticResource PrimaryButton}" Command="{Binding PromptUpdateCommand}" Margin="0,0,8,0"
+                                                Visibility="{Binding Updates.HasUpdate, Converter={StaticResource BoolVis}}" />
+                                        <Button Content="{v:Tr CheckForUpdates}" Command="{Binding CheckForUpdatesCommand}" />
+                                    </StackPanel>
+                                </Grid>
                             </Border>
                         </StackPanel>
                     </ScrollViewer>
@@ -741,6 +774,31 @@
                         </TabControl>
                     </DockPanel>
                 </Grid>
+            </Grid>
+            <!-- Update choice: install from inside the app, or download the file and do it by hand. The option texts have a fixed width because the theme centers button content. -->
+            <Grid Grid.Row="1" Background="#B3000000" Visibility="{Binding ShowUpdatePrompt, Converter={StaticResource BoolVis}}">
+                <Border Style="{StaticResource CardBorder}" Width="460" Padding="22" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <StackPanel>
+                        <TextBlock Text="{Binding Updates.PromptTitle}" FontSize="18" FontWeight="SemiBold" />
+                        <TextBlock Text="{v:Tr UpdatePromptText}" Style="{StaticResource Hint}" Margin="0,6,0,16" />
+                        <Button Command="{Binding ApplyUpdateCommand}" CommandParameter="Automatic" Padding="14,10" Margin="0,0,0,8">
+                            <StackPanel Width="386">
+                                <TextBlock Text="{v:Tr UpdateInApp}" FontWeight="SemiBold" />
+                                <TextBlock Text="{v:Tr UpdateInAppHint}" FontSize="11" Opacity="0.7" TextWrapping="Wrap" Margin="0,2,0,0" />
+                            </StackPanel>
+                        </Button>
+                        <Button Command="{Binding ApplyUpdateCommand}" CommandParameter="Manual" Padding="14,10">
+                            <StackPanel Width="386">
+                                <TextBlock Text="{Binding Updates.ManualTitle}" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding Updates.ManualHint}" FontSize="11" Opacity="0.7" TextWrapping="Wrap" Margin="0,2,0,0" />
+                            </StackPanel>
+                        </Button>
+                        <Grid Margin="0,16,0,0">
+                            <Button Content="{v:Tr ReleaseNotes}" Command="{Binding OpenReleaseNotesCommand}" HorizontalAlignment="Left" />
+                            <Button Content="{v:Tr Cancel}" Command="{Binding CancelUpdateCommand}" HorizontalAlignment="Right" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
             </Grid>
         </Grid>
     </Border>

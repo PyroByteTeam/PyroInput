@@ -17,6 +17,7 @@ public partial class MainWindow : Window
     private string _target = InstallerCore.DefaultPath;
     private bool _busy;
     private bool _hasResult;
+    private bool _autoUpdate;
     private Exception? _error;
 
     public MainWindow(bool startWithUninstall)
@@ -136,6 +137,16 @@ public partial class MainWindow : Window
 
     private async void Continue_Click(object sender, RoutedEventArgs e) => await RunAsync();
 
+    /// <summary>Repairs the existing install with this payload without asking, then starts PyroInput and closes.</summary>
+    public async void StartAutoUpdate()
+    {
+        if (_installed == null || !InstallerCore.HasPayload) return; // nothing to update: stay on the normal page
+        _autoUpdate = true;
+        _mode = SetupMode.Repair;
+        _target = _installed.Path;
+        await RunAsync();
+    }
+
     // ---------- work ----------
 
     private async Task RunAsync()
@@ -204,6 +215,14 @@ public partial class MainWindow : Window
         AnimateMark(ok);
 
         if (ok && _mode == SetupMode.Install && LaunchCheck.IsChecked == true) InstallerCore.Launch(_target);
+        if (ok && _autoUpdate) _ = LaunchAndCloseAsync();
+    }
+
+    private async Task LaunchAndCloseAsync()
+    {
+        InstallerCore.Launch(_target);
+        await Task.Delay(1500); // let the check mark finish drawing
+        Close();
     }
 
     private void SetResultTexts()

@@ -30,6 +30,26 @@ public partial class MainWindow : Window
 
         StateChanged += (_, _) =>
             Frame.BorderThickness = WindowState == WindowState.Maximized ? new Thickness(7) : new Thickness(1);
+
+        Updater.Instance.QuitRequested += () => Dispatcher.BeginInvoke(QuitApp);
+        if (AppSettings.Current.CheckUpdatesOnLaunch) Dispatcher.BeginInvoke(CheckUpdatesOnLaunchAsync, DispatcherPriority.ApplicationIdle);
+    }
+
+    // ---------- updates ----------
+
+    private async void CheckUpdatesOnLaunchAsync()
+    {
+        await Task.Delay(TimeSpan.FromSeconds(5)); // let controllers connect first
+        if (await Updater.Instance.CheckAsync() is not { } update) return;
+        _tray.Notify(Loc.T("UpdateNotifyTitle"), Loc.F("UpdateNotifyText", update.Version), force: true, onClick: OpenUpdatePrompt);
+    }
+
+    /// <summary>Clicking the "update available" notification: open Settings with the install choice on top.</summary>
+    private void OpenUpdatePrompt()
+    {
+        _vm.ShowSettings = true;
+        _vm.ShowUpdatePrompt = true;
+        ShowFromTray();
     }
 
     /// <summary>Starts hidden: only the tray icon is visible.</summary>

@@ -26,6 +26,8 @@ public sealed partial class AppSettings : ObservableObject
     [ObservableProperty] public partial CloseBehavior CloseBehavior { get; set; } = CloseBehavior.MinimizeToTray;
     /// <summary>When started with Windows, stay hidden in the tray.</summary>
     [ObservableProperty] public partial bool StartHiddenWithWindows { get; set; } = true;
+    /// <summary>Look for a new release on GitHub every time the app starts.</summary>
+    [ObservableProperty] public partial bool CheckUpdatesOnLaunch { get; set; } = true;
     /// <summary>New controllers (no saved profile yet) start emulating right away.</summary>
     [ObservableProperty] public partial bool EmulateNewControllers { get; set; } = true;
     /// <summary>Tray notification when a controller connects or disconnects.</summary>
