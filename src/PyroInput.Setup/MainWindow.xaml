@@ -112,12 +112,13 @@
                     </WrapPanel>
 
                     <Grid Grid.Row="5" Margin="0,22,0,0">
-                        <StackPanel x:Name="DriverNotice" Orientation="Horizontal" VerticalAlignment="Center" Visibility="Collapsed">
-                            <Border Width="7" Height="7" CornerRadius="4" BorderBrush="{StaticResource Fg}" BorderThickness="1.5" VerticalAlignment="Center" />
-                            <TextBlock Style="{StaticResource Hint}" FontSize="12" Margin="10,0,0,0" VerticalAlignment="Center"
-                                       Text="{s:Tr DriverNotFound}" />
-                            <Button Content="{s:Tr GetIt}" Padding="10,4" FontSize="12" Margin="10,0,0,0" Click="GetDriver_Click" />
-                        </StackPanel>
+                        <!-- Shown while ViGEmBus is missing; Windows asks for administrator permission when it installs -->
+                        <CheckBox x:Name="DriverCheck" IsChecked="True" VerticalAlignment="Center" Visibility="Collapsed" Margin="0,0,220,0">
+                            <StackPanel>
+                                <TextBlock Text="{s:Tr InstallDriver}" />
+                                <TextBlock Text="{s:Tr InstallDriverHint}" Style="{StaticResource Hint}" FontSize="11.5" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </CheckBox>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                             <Button Content="{s:Tr Cancel}" Click="Close_Click" Margin="0,0,10,0" />
                             <Button x:Name="InstallButton" Content="{s:Tr Install}" Style="{StaticResource PrimaryButton}" Click="Install_Click" />
@@ -156,8 +157,14 @@
                         </RadioButton>
                     </UniformGrid>
 
-                    <CheckBox x:Name="RemoveDataCheck" Grid.Row="3" Margin="0,0,0,0" Visibility="Hidden"
-                              Content="{s:Tr RemoveData}" />
+                    <Grid Grid.Row="3">
+                        <StackPanel x:Name="UninstallOptions" Visibility="Hidden">
+                            <CheckBox x:Name="RemoveDataCheck" Content="{s:Tr RemoveData}" />
+                            <!-- Off by default unless this setup installed it: other apps may use the driver too -->
+                            <CheckBox x:Name="RemoveDriverCheck" Content="{s:Tr RemoveDriver}" Margin="0,8,0,0" />
+                        </StackPanel>
+                        <CheckBox x:Name="RepairDriverCheck" Content="{s:Tr InstallDriver}" IsChecked="True" Visibility="Hidden" />
+                    </Grid>
 
                     <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0">
                         <Button Content="{s:Tr Cancel}" Click="Close_Click" Margin="0,0,10,0" />
@@ -201,8 +208,8 @@
                         <TextBlock x:Name="DoneTitle" Text="{s:Tr Installed}" FontSize="26" FontWeight="SemiBold"
                                    HorizontalAlignment="Center" Margin="0,24,0,0" />
                         <TextBlock x:Name="DoneText" Style="{StaticResource Hint}" TextAlignment="Center" MaxWidth="520" Margin="0,8,0,0" />
-                        <Button x:Name="DoneDriverButton" Content="{s:Tr GetDriver}" HorizontalAlignment="Center" Margin="0,16,0,0"
-                                Click="GetDriver_Click" Visibility="Collapsed" />
+                        <Button x:Name="DoneDriverButton" Content="{s:Tr InstallDriverNow}" HorizontalAlignment="Center" Margin="0,16,0,0"
+                                Click="InstallDriver_Click" Visibility="Collapsed" />
                     </StackPanel>
                     <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right">
                         <Button x:Name="DoneCloseButton" Content="{s:Tr Close}" Click="Close_Click" Margin="0,0,10,0" />

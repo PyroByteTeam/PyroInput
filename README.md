@@ -25,7 +25,7 @@ Sensitivity tuning with live response curves (deadzones, outer limit, curve, hai
 Rumble forwarding · Tray mode with quick controls
 
 > [!NOTE]
-> Virtual controllers are created through the [ViGEmBus](https://github.com/nefarius/ViGEmBus/releases/latest) driver, which has to be installed once.
+> Virtual controllers are created through the [ViGEmBus](https://github.com/nefarius/ViGEmBus/releases/latest) driver. Setup installs it for you (and can remove it again on uninstall); if it goes missing later, PyroInput can reinstall it.
 > If Steam is running with Steam Input enabled for the controller, disable it so games don't receive every press twice.
 
 ## Building from source

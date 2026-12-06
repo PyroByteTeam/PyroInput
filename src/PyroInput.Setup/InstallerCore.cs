@@ -3,6 +3,7 @@ using System.IO.Compression;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.Win32;
+using PyroInput.Shared;
 
 namespace PyroInput.Setup;
 
@@ -23,6 +24,7 @@ public static class InstallerCore
     private const string ManifestName = "install.manifest";
     private const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\PyroInput";
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
+    private const string DriverFlag = "PyroInputInstalledViGEmBus";
     private const string QuitEventName = @"Local\PyroByte.PyroInput.Quit"; // see PyroInput.Core.SingleInstance
 
     public static string DefaultPath => Path.Combine(
@@ -71,14 +73,14 @@ public static class InstallerCore
         return new InstalledInfo(path.TrimEnd('\\'), key.GetValue("DisplayVersion") as string);
     }
 
-    public static bool IsViGEmBusInstalled()
+    /// <summary>Set when this setup installed ViGEmBus, so uninstall offers to remove it again.</summary>
+    public static bool DriverInstalledBySetup
     {
-        try
+        get
         {
-            using var svc = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Services\ViGEmBus");
-            return svc != null;
+            using var key = Registry.CurrentUser.OpenSubKey(UninstallKey);
+            return key?.GetValue(DriverFlag) is int i && i != 0;
         }
-        catch { return false; }
     }
 
     /// <summary>Always install into a dedicated "PyroInput" folder so uninstall never touches anything else.</summary>
@@ -142,8 +144,9 @@ public static class InstallerCore
 
     // ---------- install / repair ----------
 
-    public static async Task InstallAsync(string target, bool desktopShortcut, bool startWithWindows,
-        IProgress<(string msg, double pct)> progress)
+    /// <returns>What happened to the driver, or null when it wasn't asked for or was already there.</returns>
+    public static async Task<(DriverResult Result, int Code)?> InstallAsync(string target, bool desktopShortcut, bool startWithWindows,
+        bool installDriver, IProgress<(string msg, double pct)> progress)
     {
         progress.Report((Loc.T("PClosingIfRunning"), 0.02));
         await CloseRunningAppAsync();
@@ -208,8 +211,30 @@ public static class InstallerCore
 
         progress.Report((Loc.T("PRegistering"), 0.97));
         Register(target, exe, setupCopy);
+
+        // Last, so declining the Windows prompt never leaves a half-installed app.
+        (DriverResult, int)? driver = null;
+        if (installDriver && !ViGEmDriver.IsInstalled)
+        {
+            progress.Report((Loc.T("PDriver"), 0.98));
+            driver = await InstallDriverAsync(target);
+        }
+
         await Task.Delay(250);
         progress.Report((Loc.T("PDone"), 1.0));
+        return driver;
+    }
+
+    /// <summary>Installs ViGEmBus from the copy of its setup in the install folder.</summary>
+    public static async Task<(DriverResult Result, int Code)> InstallDriverAsync(string target)
+    {
+        var result = await ViGEmDriver.InstallAsync(Path.Combine(target, ViGEmDriver.SetupFileName));
+        if (result.Result is DriverResult.Ok or DriverResult.RestartNeeded)
+        {
+            using var key = Registry.CurrentUser.CreateSubKey(UninstallKey);
+            key.SetValue(DriverFlag, 1, RegistryValueKind.DWord);
+        }
+        return result;
     }
 
     private static FileStream OpenForWrite(string path)
@@ -258,7 +283,9 @@ public static class InstallerCore
 
     // ---------- uninstall ----------
 
-    public static async Task UninstallAsync(InstalledInfo info, bool removeData, IProgress<(string msg, double pct)> progress)
+    /// <returns>What happened to the driver, or null when it wasn't asked for or wasn't there.</returns>
+    public static async Task<(DriverResult Result, int Code)?> UninstallAsync(InstalledInfo info, bool removeData, bool removeDriver,
+        IProgress<(string msg, double pct)> progress)
     {
         progress.Report((Loc.T("PClosing"), 0.05));
         await CloseRunningAppAsync();
@@ -294,10 +321,18 @@ public static class InstallerCore
             try { if (Directory.Exists(parent) && !Directory.EnumerateFileSystemEntries(parent).Any()) Directory.Delete(parent); } catch { }
         }
 
+        (DriverResult, int)? driver = null;
+        if (removeDriver && ViGEmDriver.IsInstalled)
+        {
+            progress.Report((Loc.T("PRemovingDriver"), 0.92));
+            driver = await ViGEmDriver.UninstallAsync();
+        }
+
         progress.Report((Loc.T("PUnregistering"), 0.96));
         Registry.CurrentUser.DeleteSubKeyTree(UninstallKey, false);
         await Task.Delay(250);
         progress.Report((Loc.T("PDone"), 1.0));
+        return driver;
     }
 
     // ---------- helpers ----------

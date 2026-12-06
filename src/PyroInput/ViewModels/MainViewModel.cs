@@ -4,6 +4,7 @@ using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PyroInput.Core;
+using PyroInput.Shared;
 
 namespace PyroInput.ViewModels;
 
@@ -13,6 +14,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private readonly VirtualBus _bus;
     private readonly List<ControllerViewModel> _all = [];
     private readonly Stopwatch _steamCheck = Stopwatch.StartNew();
+    private readonly Stopwatch _busCheck = Stopwatch.StartNew();
+    private (string Key, object? Arg)? _driverNote;
     private bool _firstTick = true;
 
     /// <summary>Controllers that are actually connected (empty receiver slots are hidden).</summary>
@@ -50,6 +53,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public string Version => Updater.CurrentVersionText;
     public Updater Updates => Updater.Instance;
 
+    /// <summary>Progress or outcome of an in-app driver install, shown under the install button.</summary>
+    public string? DriverNote => _driverNote is var (key, arg) ? Loc.F(key, arg) : null;
+    public bool HasDriverNote => _driverNote != null;
+
     public bool HasControllers => Controllers.Count > 0;
     public bool HasSelection => Selected != null;
     public bool ShowController => HasSelection && !ShowSettings;
@@ -60,7 +67,11 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _bus = VirtualBus.Open();
         BusAvailable = _bus.IsAvailable;
         BusStatus = _bus.Status;
-        Loc.Changed += () => BusStatus = _bus.Status;
+        Loc.Changed += () =>
+        {
+            BusStatus = _bus.Status;
+            OnPropertyChanged(nameof(DriverNote));
+        };
 
         _manager = new ControllerManager(_bus);
         _manager.SessionAdded += s => Application.Current.Dispatcher.BeginInvoke(() => _all.Add(new ControllerViewModel(s)));
@@ -121,6 +132,29 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             : Loc.F(listening == 1 ? "ListeningOne" : "ListeningMany", Controllers.Count, listening);
 
         if (_steamCheck.ElapsedMilliseconds > 3000) { _steamCheck.Restart(); CheckSteam(); }
+
+        // Picks up a driver installed while the app runs, whether from here or elsewhere.
+        if (!BusAvailable && !InstallDriverCommand.IsRunning && _busCheck.ElapsedMilliseconds > 5000)
+        {
+            _busCheck.Restart();
+            ConnectBus();
+        }
+    }
+
+    private bool ConnectBus()
+    {
+        bool ok = _bus.Connect();
+        BusAvailable = ok;
+        BusStatus = _bus.Status;
+        if (ok) SetDriverNote(null);
+        return ok;
+    }
+
+    private void SetDriverNote(string? key, object? arg = null)
+    {
+        _driverNote = key == null ? null : (key, arg);
+        OnPropertyChanged(nameof(DriverNote));
+        OnPropertyChanged(nameof(HasDriverNote));
     }
 
     private void CheckSteam()
@@ -155,8 +189,32 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         if (Updater.Instance.Available is { } u) Open(u.PageUrl);
     }
 
+    /// <summary>Installs ViGEmBus from the setup shipped next to the app, or downloads it when that copy is gone.</summary>
     [RelayCommand]
-    private static void GetDriver() => Open("https://github.com/nefarius/ViGEmBus/releases/latest");
+    private async Task InstallDriver()
+    {
+        var setup = Path.Combine(AppContext.BaseDirectory, ViGEmDriver.SetupFileName);
+        if (!ViGEmDriver.IsGenuineSetup(setup))
+        {
+            SetDriverNote("DriverDownloading");
+            if (await Updater.DownloadDriverSetupAsync() is not { } downloaded) { SetDriverNote("DriverDownloadFailed"); return; }
+            setup = downloaded;
+        }
+
+        SetDriverNote("DriverInstalling");
+        var (result, code) = await ViGEmDriver.InstallAsync(setup);
+
+        // The bus can take a moment to appear after setup exits.
+        for (int i = 0; i < 10 && !ConnectBus(); i++) await Task.Delay(500);
+        if (BusAvailable) return;
+        switch (result)
+        {
+            case DriverResult.Ok or DriverResult.RestartNeeded: SetDriverNote("DriverRestartNeeded"); break;
+            case DriverResult.Cancelled: SetDriverNote("DriverCancelled"); break;
+            case DriverResult.SetupMissing: SetDriverNote("DriverDownloadFailed"); break;
+            default: SetDriverNote("DriverFailed", code); break;
+        }
+    }
 
     [RelayCommand]
     private static void OpenProfiles()

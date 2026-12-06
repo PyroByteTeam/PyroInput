@@ -294,6 +294,28 @@ public sealed partial class Updater : ObservableObject
         return Directory.Exists(fallback) ? fallback : Path.GetTempPath();
     }
 
+    /// <summary>
+    /// Downloads the ViGEmBus setup into %TEMP% for copies that don't ship it (dev builds, or a deleted file).
+    /// Returns null unless the download is the exact pinned file.
+    /// </summary>
+    public static async Task<string?> DownloadDriverSetupAsync()
+    {
+        try
+        {
+            var dir = Path.Combine(Path.GetTempPath(), "PyroInput");
+            Directory.CreateDirectory(dir);
+            var file = Path.Combine(dir, Shared.ViGEmDriver.SetupFileName);
+            if (Shared.ViGEmDriver.IsGenuineSetup(file)) return file;
+            await using (var input = await Http.GetStreamAsync(Shared.ViGEmDriver.DownloadUrl))
+            await using (var output = File.Create(file))
+                await input.CopyToAsync(output);
+            if (Shared.ViGEmDriver.IsGenuineSetup(file)) return file;
+            File.Delete(file);
+        }
+        catch { }
+        return null;
+    }
+
     private static HttpClient CreateClient()
     {
         var http = new HttpClient { Timeout = TimeSpan.FromMinutes(5) };

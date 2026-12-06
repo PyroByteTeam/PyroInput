@@ -22,19 +22,29 @@ public sealed class VirtualBus : IDisposable
     public static VirtualBus Open()
     {
         var bus = new VirtualBus();
+        bus.Connect();
+        return bus;
+    }
+
+    /// <summary>Tries to reach the driver again, for when it was installed while the app is running.</summary>
+    public bool Connect()
+    {
+        if (_client != null) return true;
         try
         {
-            bus._client = new ViGEmClient();
+            _client = new ViGEmClient();
+            _missing = false;
+            _error = null;
         }
         catch (Nefarius.ViGEm.Client.Exceptions.VigemBusNotFoundException)
         {
-            bus._missing = true;
+            _missing = true;
         }
         catch (Exception e)
         {
-            bus._error = e.Message;
+            _error = e.Message;
         }
-        return bus;
+        return _client != null;
     }
 
     public VirtualXboxPad? CreatePad()

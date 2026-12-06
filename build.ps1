@@ -33,6 +33,21 @@ if (-not $version) { throw "No <Version> in $appProject" }
 if ($Clean -and (Test-Path $artifacts)) { Remove-Item $artifacts -Recurse -Force }
 New-Item -ItemType Directory -Force $artifacts | Out-Null
 
+# The ViGEmBus driver setup, pinned by hash and shipped next to PyroInput.exe so setup and the app can install it.
+# Keep in sync with src/Shared/ViGEmDriver.cs.
+$driverVersion = "1.22.0"
+$driverUrl = "https://github.com/nefarius/ViGEmBus/releases/download/v$driverVersion/ViGEmBus_${driverVersion}_x64_x86_arm64.exe"
+$driverSha256 = "89220a7865076b342892f98865f3499fb7c4cfd673159e89d352c360fd014c6a"
+$driverCache = Join-Path $artifacts "cache/ViGEmBus_$driverVersion.exe"
+
+function Test-Driver { (Test-Path $driverCache) -and (Get-FileHash $driverCache -Algorithm SHA256).Hash -eq $driverSha256 }
+if (-not (Test-Driver)) {
+    Write-Host "Downloading ViGEmBus $driverVersion" -ForegroundColor Cyan
+    New-Item -ItemType Directory -Force (Split-Path $driverCache) | Out-Null
+    Invoke-WebRequest $driverUrl -OutFile $driverCache
+    if (-not (Test-Driver)) { Remove-Item $driverCache -Force; throw "ViGEmBus setup hash mismatch" }
+}
+
 $singleFile = @("-p:PublishSingleFile=true", "-p:IncludeNativeLibrariesForSelfExtract=true",
                 "-p:EnableCompressionInSingleFile=true", "-p:DebugType=none", "-p:SatelliteResourceLanguages=en")
 $built = @()
@@ -47,6 +62,7 @@ foreach ($rid in $Runtime) {
     if ($LASTEXITCODE -ne 0) { throw "App publish failed ($rid)" }
     Get-ChildItem $app -Include *.pdb, *.xml -Recurse | Remove-Item -Force
     Set-Content -Path (Join-Path $app "version.txt") -Value $version -NoNewline
+    Copy-Item $driverCache (Join-Path $app "ViGEmBus_Setup.exe")
 
     if (-not $NoPortable) {
         $zip = Join-Path $artifacts "PyroInput-$version-$rid-portable.zip"

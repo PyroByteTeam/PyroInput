@@ -5,6 +5,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using Microsoft.Win32;
+using PyroInput.Shared;
 
 namespace PyroInput.Setup;
 
@@ -19,13 +20,17 @@ public partial class MainWindow : Window
     private bool _hasResult;
     private bool _autoUpdate;
     private Exception? _error;
+    private (DriverResult Result, int Code)? _driver;
 
     public MainWindow(bool startWithUninstall)
     {
         InitializeComponent();
         VersionText.Text = "v" + (_payloadVersion ?? "dev");
         _installed = InstallerCore.Detect();
-        DriverNotice.Visibility = InstallerCore.IsViGEmBusInstalled() ? Visibility.Collapsed : Visibility.Visible;
+        bool hasDriver = ViGEmDriver.IsInstalled;
+        DriverCheck.Visibility = hasDriver ? Visibility.Collapsed : Visibility.Visible;
+        RemoveDriverCheck.Visibility = hasDriver ? Visibility.Visible : Visibility.Collapsed;
+        RemoveDriverCheck.IsChecked = hasDriver && InstallerCore.DriverInstalledBySetup;
 
         if (_installed != null)
         {
@@ -132,7 +137,8 @@ public partial class MainWindow : Window
         bool uninstall = UninstallOption.IsChecked == true;
         _mode = uninstall ? SetupMode.Uninstall : SetupMode.Repair;
         ContinueButton.Content = Loc.T(uninstall ? "Uninstall" : IsUpdate ? "Update" : "Repair");
-        RemoveDataCheck.Visibility = uninstall ? Visibility.Visible : Visibility.Hidden;
+        UninstallOptions.Visibility = uninstall ? Visibility.Visible : Visibility.Hidden;
+        RepairDriverCheck.Visibility = !uninstall && !ViGEmDriver.IsInstalled ? Visibility.Visible : Visibility.Hidden;
     }
 
     private async void Continue_Click(object sender, RoutedEventArgs e) => await RunAsync();
@@ -165,14 +171,16 @@ public partial class MainWindow : Window
         });
 
         Exception? error = null;
+        _driver = null;
         var sw = Stopwatch.StartNew();
         try
         {
             if (_mode == SetupMode.Uninstall)
-                await InstallerCore.UninstallAsync(_installed!, RemoveDataCheck.IsChecked == true, progress);
+                _driver = await InstallerCore.UninstallAsync(_installed!, RemoveDataCheck.IsChecked == true,
+                    RemoveDriverCheck.IsVisible && RemoveDriverCheck.IsChecked == true, progress);
             else
-                await InstallerCore.InstallAsync(_target, _mode == SetupMode.Install ? DesktopCheck.IsChecked == true : HasDesktopShortcut(),
-                    _mode == SetupMode.Install && AutostartCheck.IsChecked == true, progress);
+                _driver = await InstallerCore.InstallAsync(_target, _mode == SetupMode.Install ? DesktopCheck.IsChecked == true : HasDesktopShortcut(),
+                    _mode == SetupMode.Install && AutostartCheck.IsChecked == true, WantsDriver(), progress);
         }
         catch (Exception ex) { error = ex; }
         if (error == null && _mode == SetupMode.Install && Loc.IsOverridden) InstallerCore.SeedLanguage(Loc.Current);
@@ -186,6 +194,11 @@ public partial class MainWindow : Window
         CloseButton.IsEnabled = true;
         ShowResult(error);
     }
+
+    /// <summary>The automatic update never installs the driver: it would pop up a Windows prompt unasked.</summary>
+    private bool WantsDriver() => !_autoUpdate && (_mode == SetupMode.Install
+        ? DriverCheck.IsVisible && DriverCheck.IsChecked == true
+        : RepairDriverCheck.IsVisible && RepairDriverCheck.IsChecked == true);
 
     private void SetProgressTitle() => ProgressTitle.Text = Loc.T(_mode switch
     {
@@ -204,8 +217,7 @@ public partial class MainWindow : Window
         DoneCheck.Visibility = ok ? Visibility.Visible : Visibility.Collapsed;
         DoneCross.Visibility = ok ? Visibility.Collapsed : Visibility.Visible;
         LaunchButton.Visibility = ok && _mode != SetupMode.Uninstall ? Visibility.Visible : Visibility.Collapsed;
-        DoneDriverButton.Visibility = ok && _mode != SetupMode.Uninstall && !InstallerCore.IsViGEmBusInstalled()
-            ? Visibility.Visible : Visibility.Collapsed;
+        UpdateDriverButton();
 
         _error = error;
         _hasResult = true;
@@ -217,6 +229,10 @@ public partial class MainWindow : Window
         if (ok && _mode == SetupMode.Install && LaunchCheck.IsChecked == true) InstallerCore.Launch(_target);
         if (ok && _autoUpdate) _ = LaunchAndCloseAsync();
     }
+
+    private void UpdateDriverButton() =>
+        DoneDriverButton.Visibility = _error == null && _mode != SetupMode.Uninstall && !ViGEmDriver.IsInstalled
+            ? Visibility.Visible : Visibility.Collapsed;
 
     private async Task LaunchAndCloseAsync()
     {
@@ -247,6 +263,27 @@ public partial class MainWindow : Window
                 DoneText.Text = Loc.F(DesktopCheck.IsChecked == true ? "InstalledToDesktop" : "InstalledTo", _target);
                 break;
         }
+        if (_error == null && DriverText() is { } driver) DoneText.Text += "\n" + driver;
+    }
+
+    private string? DriverText()
+    {
+        if (_driver is not var (result, code)) return null;
+        if (_mode == SetupMode.Uninstall) return result switch
+        {
+            DriverResult.Ok => Loc.T("DriverRemoved"),
+            DriverResult.RestartNeeded => Loc.T("DriverRemoveRestart"),
+            DriverResult.Cancelled => Loc.T("DriverKept"),
+            _ => Loc.F("DriverRemoveFailed", code),
+        };
+        return result switch
+        {
+            DriverResult.Ok => Loc.T("DriverInstalled"),
+            DriverResult.RestartNeeded => Loc.T("DriverRestart"),
+            DriverResult.Cancelled => Loc.T("DriverCancelled"),
+            DriverResult.SetupMissing => Loc.T("DriverSetupMissing"),
+            _ => Loc.F("DriverFailed", code),
+        };
     }
 
     private void AnimateMark(bool ok)
@@ -299,8 +336,12 @@ public partial class MainWindow : Window
         Close();
     }
 
-    private void GetDriver_Click(object sender, RoutedEventArgs e)
+    private async void InstallDriver_Click(object sender, RoutedEventArgs e)
     {
-        try { Process.Start(new ProcessStartInfo("https://github.com/nefarius/ViGEmBus/releases/latest") { UseShellExecute = true }); } catch { }
+        DoneDriverButton.IsEnabled = false;
+        _driver = await InstallerCore.InstallDriverAsync(_target);
+        DoneDriverButton.IsEnabled = true;
+        SetResultTexts();
+        UpdateDriverButton();
     }
 }

@@ -105,7 +105,9 @@
                                     <TextBlock Text="{v:Tr DriverRequired}" FontWeight="SemiBold" />
                                     <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,10"
                                                Text="{v:Tr DriverRequiredHint}" />
-                                    <Button Content="{v:Tr GetViGEmBus}" Style="{StaticResource PrimaryButton}" Command="{Binding GetDriverCommand}" HorizontalAlignment="Left" />
+                                    <Button Content="{v:Tr InstallViGEmBus}" Style="{StaticResource PrimaryButton}" Command="{Binding InstallDriverCommand}" HorizontalAlignment="Left" />
+                                    <TextBlock Text="{Binding DriverNote}" Style="{StaticResource Hint}" Margin="0,8,0,0"
+                                               Visibility="{Binding HasDriverNote, Converter={StaticResource BoolVis}}" />
                                 </StackPanel>
                             </Border>
 
@@ -246,8 +248,11 @@
                                         <StackPanel Margin="0,0,220,0">
                                             <TextBlock Text="{v:Tr VirtualDriver}" FontSize="12.5" />
                                             <TextBlock Text="{Binding BusStatus}" Style="{StaticResource Hint}" FontSize="11" />
+                                            <TextBlock Text="{Binding DriverNote}" Style="{StaticResource Hint}" FontSize="11"
+                                                       Visibility="{Binding HasDriverNote, Converter={StaticResource BoolVis}}" />
                                         </StackPanel>
-                                        <Button Content="{v:Tr GetViGEmBus}" Command="{Binding GetDriverCommand}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                        <Button Content="{v:Tr InstallViGEmBus}" Command="{Binding InstallDriverCommand}" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                Visibility="{Binding BusAvailable, Converter={StaticResource InvBoolVis}}" />
                                     </Grid>
                                 </StackPanel>
                             </Border>
