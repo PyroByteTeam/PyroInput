@@ -284,20 +284,23 @@
                             <!-- About: version, plus checking for updates. Update opens the install choice below. -->
                             <Border Style="{StaticResource CardBorder}" Margin="0,16,0,0">
                                 <Grid>
-                                    <StackPanel Orientation="Horizontal" Margin="0,0,300,0">
-                                        <Border Width="44" Height="44" CornerRadius="11" RenderOptions.BitmapScalingMode="HighQuality">
-                                            <Border.Background><ImageBrush ImageSource="Assets/logo.png" Stretch="UniformToFill" /></Border.Background>
-                                        </Border>
-                                        <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
-                                            <TextBlock FontSize="14" FontWeight="SemiBold">
-                                                <Run Text="PyroInput " /><Run Text="{Binding Version, Mode=OneWay}" Foreground="{StaticResource Muted}" />
-                                            </TextBlock>
-                                            <TextBlock Text="{v:Tr AboutLine}" Style="{StaticResource Hint}" />
-                                            <TextBlock Text="{Binding Updates.StatusText}" Style="{StaticResource Hint}" Margin="0,4,0,0" TextWrapping="Wrap"
-                                                       Visibility="{Binding Updates.StatusText, Converter={StaticResource StrVis}}" />
-                                        </StackPanel>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border Width="44" Height="44" CornerRadius="11" RenderOptions.BitmapScalingMode="HighQuality" VerticalAlignment="Center">
+                                        <Border.Background><ImageBrush ImageSource="Assets/logo.png" Stretch="UniformToFill" /></Border.Background>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" Margin="14,0,16,0" VerticalAlignment="Center">
+                                        <TextBlock FontSize="14" FontWeight="SemiBold">
+                                            <Run Text="PyroInput " /><Run Text="{Binding Version, Mode=OneWay}" Foreground="{StaticResource Muted}" />
+                                        </TextBlock>
+                                        <TextBlock Text="{v:Tr AboutLine}" Style="{StaticResource Hint}" />
+                                        <TextBlock Text="{Binding Updates.StatusText}" Style="{StaticResource Hint}" Margin="0,4,0,0" TextWrapping="Wrap"
+                                                   Visibility="{Binding Updates.StatusText, Converter={StaticResource StrVis}}" />
                                     </StackPanel>
-                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                                         <StackPanel.Resources>
                                             <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                                                 <Style.Triggers>
