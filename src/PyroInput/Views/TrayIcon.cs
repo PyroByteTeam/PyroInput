@@ -56,6 +56,9 @@ public sealed class TrayIcon : IDisposable
         SetForegroundWindow(hwnd); // lets the menu close when the user clicks elsewhere
         GetCursorPos(out var pt);
         var dpi = VisualTreeHelper.GetDpi(_window);
+        // Submenus open toward the side with more room; the item template flips the arrow to match.
+        var area = Forms.Screen.FromPoint(new System.Drawing.Point(pt.X, pt.Y)).WorkingArea;
+        _menu.Tag = pt.X > area.Left + area.Width / 2 ? "open-left" : null;
         _menu.Placement = PlacementMode.AbsolutePoint;
         _menu.HorizontalOffset = pt.X / dpi.DpiScaleX;
         _menu.VerticalOffset = pt.Y / dpi.DpiScaleY;
