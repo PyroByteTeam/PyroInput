@@ -95,7 +95,9 @@
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="b" Property="Background" Value="{StaticResource Fg}" />
                             <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource Fg}" />
-                            <Setter TargetName="c" Property="TextElement.Foreground" Value="{StaticResource Bg}" />
+                            <!-- On the button itself: custom content (a StackPanel of TextBlocks) inherits through the
+                                 logical tree from the button, not from the presenter -->
+                            <Setter Property="Foreground" Value="{StaticResource Bg}" />
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
                             <Setter TargetName="b" Property="Opacity" Value="0.8" />
