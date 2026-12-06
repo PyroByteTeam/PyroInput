@@ -76,6 +76,10 @@ public static class Strings
         ["EmulateNewHint"] = (
             "A controller PyroInput hasn't seen before gets a virtual Xbox controller right away. Known controllers keep their own setting.",
             "Контроллер, которого PyroInput ещё не видел, сразу получает виртуальный контроллер Xbox. Знакомые контроллеры сохраняют свою настройку."),
+        ["FlickerTitle"] = ("Input flickers in games?", "Ввод в играх мерцает или дублируется?"),
+        ["FlickerText"] = (
+            "Check whether the mouse cursor moves when you use the right thumbstick. If it does, Steam's desktop layout is sending mouse and keyboard input on top of PyroInput. To turn it off: Steam → Settings → Controllers → Show Advanced Settings (bottom of the menu) → Edit Desktop Layout → Edit Layout, then set every section to None for each type of control.",
+            "Проверьте, двигается ли курсор мыши, когда вы используете правый стик. Если двигается, раскладка рабочего стола Steam отправляет ввод мыши и клавиатуры поверх PyroInput. Чтобы отключить её: Steam → Настройки → Контроллер → Показать расширенные настройки (внизу меню) → Изменить раскладку рабочего стола → Изменить раскладку, затем выберите «Нет» в каждом разделе для каждого типа управления."),
         ["VirtualDriver"] = ("Virtual controller driver", "Драйвер виртуальных контроллеров"),
         ["Data"] = ("Data", "Данные"),
         ["DataHint"] = (

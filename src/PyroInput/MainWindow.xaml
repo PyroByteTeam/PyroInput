@@ -244,6 +244,14 @@
                                             <TextBlock Text="{v:Tr EmulateNewHint}" Style="{StaticResource Hint}" FontSize="11" />
                                         </StackPanel>
                                     </CheckBox>
+                                    <!-- Steam's desktop layout doubling input is the usual cause of flicker in non-Steam games -->
+                                    <Border Background="{StaticResource Raised}" BorderBrush="{StaticResource LineStrong}" BorderThickness="1"
+                                            CornerRadius="8" Padding="12,10" Margin="0,0,0,14">
+                                        <StackPanel>
+                                            <TextBlock Text="{v:Tr FlickerTitle}" FontSize="12.5" FontWeight="SemiBold" />
+                                            <TextBlock Text="{v:Tr FlickerText}" Style="{StaticResource Hint}" FontSize="11" TextWrapping="Wrap" Margin="0,3,0,0" />
+                                        </StackPanel>
+                                    </Border>
                                     <Grid>
                                         <StackPanel Margin="0,0,220,0">
                                             <TextBlock Text="{v:Tr VirtualDriver}" FontSize="12.5" />
