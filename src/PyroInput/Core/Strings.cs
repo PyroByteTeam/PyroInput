@@ -127,6 +127,8 @@ public static class Strings
 
         // ---------- controller header ----------
         ["BatteryPrefix"] = ("Battery ", "Батарея "),
+        ["BatteryCharging"] = ("Charging", "Заряжается"),
+        ["BatteryCharged"] = ("Fully charged", "Полностью заряжен"),
         ["Identify"] = ("Identify", "Опознать"),
         ["IdentifyTip"] = ("Buzz this controller so you can tell which one it is", "Контроллер завибрирует, чтобы было видно, какой это"),
         ["EmulateXbox"] = ("Emulate Xbox controller", "Эмулировать контроллер Xbox"),

@@ -33,6 +33,7 @@ public sealed partial class SteamEndpoint : IDisposable
 
     public bool IsConnected { get; private set; }
     public int Battery { get; private set; } = -1;
+    public ChargeState Charge { get; private set; }
     public bool RestoreLizardOnExit { get; set; } = true;
 
     /// <summary>Raised on the reader thread for every state packet.</summary>
@@ -156,7 +157,7 @@ public sealed partial class SteamEndpoint : IDisposable
                 catch (TimeoutException) { continue; }
                 if (n <= 0) continue;
 
-                var kind = _protocol.Parse(buf.AsSpan(0, n), ref state, out int battery);
+                var kind = _protocol.Parse(buf.AsSpan(0, n), ref state, out var battery);
                 switch (kind)
                 {
                     case PacketKind.State:
@@ -168,9 +169,11 @@ public sealed partial class SteamEndpoint : IDisposable
                         break;
                     case PacketKind.Disconnected:
                         SetConnected(false);
+                        Charge = ChargeState.Unknown;
                         break;
                     case PacketKind.Battery:
-                        Battery = battery;
+                        Battery = battery.Level;
+                        Charge = battery.Charge;
                         break;
                 }
 

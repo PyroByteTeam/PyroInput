@@ -6,6 +6,14 @@ namespace PyroInput.Hid;
 
 public enum PacketKind { Ignored, State, Connected, Disconnected, Battery }
 
+/// <summary>Charger state from the battery report. Only the 2026 controller reports it.</summary>
+public enum ChargeState { Unknown, Discharging, Charging, Charged }
+
+public readonly record struct BatteryStatus(int Level, ChargeState Charge)
+{
+    public static BatteryStatus None => new(-1, ChargeState.Unknown);
+}
+
 /// <summary>
 /// Wire protocol for one family of Valve controllers. Report layouts follow SDL's
 /// hidapi Steam drivers (SDL_hidapi_steam.c / SDL_hidapi_steam_triton.c).
@@ -24,7 +32,7 @@ public abstract class SteamProtocol
     /// <summary>Gives the controller back to the OS/Steam in its default state.</summary>
     public abstract void RestoreLizardMode(HidWriter w);
 
-    public abstract PacketKind Parse(ReadOnlySpan<byte> report, ref RawState state, out int battery);
+    public abstract PacketKind Parse(ReadOnlySpan<byte> report, ref RawState state, out BatteryStatus battery);
 
     /// <summary>low/high are 0..1. Called every ~40 ms while non-zero (both protocols time out on their own).</summary>
     public abstract void Rumble(HidWriter w, float low, float high);
@@ -154,9 +162,9 @@ public sealed class OriginalProtocol : SteamProtocol
         w.Feature(buf);
     }
 
-    public override PacketKind Parse(ReadOnlySpan<byte> report, ref RawState s, out int battery)
+    public override PacketKind Parse(ReadOnlySpan<byte> report, ref RawState s, out BatteryStatus battery)
     {
-        battery = -1;
+        battery = BatteryStatus.None;
         if (report.Length < 2) return PacketKind.Ignored;
         var p = report[1..]; // skip report ID 0
         if (p.Length < 5 || p[0] != 0x01 || p[1] != 0x00) return PacketKind.Ignored;
@@ -166,7 +174,7 @@ public sealed class OriginalProtocol : SteamProtocol
             case 0x03: // wireless event
                 return p[4] == 1 ? PacketKind.Disconnected : PacketKind.Connected;
             case 0x04: // status
-                if (p.Length > 14) { battery = Math.Clamp((int)p[14], 0, 100); return PacketKind.Battery; }
+                if (p.Length > 14) { battery = new(Math.Clamp((int)p[14], 0, 100), ChargeState.Unknown); return PacketKind.Battery; }
                 return PacketKind.Ignored;
             case 0x01: break;
             default: return PacketKind.Ignored;
@@ -267,9 +275,19 @@ public sealed class TritonProtocol : SteamProtocol
         w.Output(buf);
     }
 
-    public override PacketKind Parse(ReadOnlySpan<byte> r, ref RawState s, out int battery)
+    // EChargeState from SDL's controller_structs.h: Reset, Discharging, Charging, SrcValidate, ChargingDone.
+    // Charging covers both the USB cable and the puck's charging cradle.
+    private static ChargeState ToChargeState(byte v) => v switch
     {
-        battery = -1;
+        1 => ChargeState.Discharging,
+        2 => ChargeState.Charging,
+        4 => ChargeState.Charged,
+        _ => ChargeState.Unknown,
+    };
+
+    public override PacketKind Parse(ReadOnlySpan<byte> r, ref RawState s, out BatteryStatus battery)
+    {
+        battery = BatteryStatus.None;
         if (r.Length < 2) return PacketKind.Ignored;
         switch (r[0])
         {
@@ -278,7 +296,7 @@ public sealed class TritonProtocol : SteamProtocol
                 return r[1] switch { 1 => PacketKind.Disconnected, 2 => PacketKind.Connected, _ => PacketKind.Ignored };
             case BatteryReport:
                 if (r.Length < 3) return PacketKind.Ignored;
-                battery = Math.Clamp((int)r[2], 0, 100);
+                battery = new(Math.Clamp((int)r[2], 0, 100), ToChargeState(r[1]));
                 return PacketKind.Battery;
             case StateReport:
             case StateBle:

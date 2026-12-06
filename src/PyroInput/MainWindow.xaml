@@ -129,8 +129,9 @@
                                     <DataTemplate DataType="{x:Type vm:ControllerViewModel}">
                                         <StackPanel>
                                             <Grid>
-                                                <TextBlock Text="{Binding DisplayName}" FontSize="13.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,0,44,0" />
-                                                <TextBlock Text="{Binding BatteryText}" HorizontalAlignment="Right" Style="{StaticResource Mono}" />
+                                                <TextBlock Text="{Binding DisplayName}" FontSize="13.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,0,60,0" />
+                                                <TextBlock Text="{Binding BatteryText}" ToolTip="{Binding BatteryTip}" ToolTipService.IsEnabled="{Binding IsCharging}"
+                                                           HorizontalAlignment="Right" Style="{StaticResource Mono}" />
                                             </Grid>
                                             <TextBlock Text="{Binding ConnectionText}" Style="{StaticResource Hint}" Margin="0,3,0,8" />
                                             <StackPanel Orientation="Horizontal">
@@ -341,6 +342,7 @@
                                     <TextBlock Text="  ·  " Style="{StaticResource Hint}" />
                                     <TextBlock Text="{Binding ConnectionText}" Style="{StaticResource Hint}" />
                                     <Border Style="{StaticResource Pill}" Margin="12,0,0,0" Padding="8,1"
+                                            ToolTip="{Binding BatteryTip}" ToolTipService.IsEnabled="{Binding IsCharging}"
                                             Visibility="{Binding BatteryText, Converter={StaticResource StrVis}}">
                                         <TextBlock Style="{StaticResource Mono}">
                                             <Run Text="{v:Tr BatteryPrefix}" /><Run Text="{Binding BatteryText, Mode=OneWay}" Foreground="White" />

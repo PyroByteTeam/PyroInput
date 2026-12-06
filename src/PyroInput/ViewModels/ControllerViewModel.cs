@@ -209,6 +209,8 @@ public sealed partial class ControllerViewModel : ObservableObject
     [ObservableProperty] public partial bool IsEmulating { get; set; }
     [ObservableProperty] public partial string VirtualText { get; set; } = "";
     [ObservableProperty] public partial string BatteryText { get; set; } = "";
+    [ObservableProperty] public partial string BatteryTip { get; set; } = "";
+    [ObservableProperty] public partial bool IsCharging { get; set; }
     [ObservableProperty] public partial string RateText { get; set; } = "";
 
     private bool _slotPending;
@@ -264,7 +266,15 @@ public sealed partial class ControllerViewModel : ObservableObject
         else if (IsEmulating && _slotPending) RefreshStatus();
 
         int bat = Endpoint.Battery;
-        BatteryText = bat >= 0 ? $"{bat}%" : "";
+        var charge = bat >= 0 ? Endpoint.Charge : ChargeState.Unknown;
+        IsCharging = charge is ChargeState.Charging or ChargeState.Charged;
+        BatteryText = bat < 0 ? "" : IsCharging ? $"{bat}% ⚡" : $"{bat}%";
+        BatteryTip = charge switch
+        {
+            ChargeState.Charging => Loc.T("BatteryCharging"),
+            ChargeState.Charged => Loc.T("BatteryCharged"),
+            _ => "",
+        };
 
         if (_rateClock.ElapsedMilliseconds >= 1000)
         {
