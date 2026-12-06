@@ -9,6 +9,8 @@ Turns every Steam Controller into its own Xbox controller
 [![.NET 10](https://img.shields.io/badge/.NET-10-1f1f1f?style=flat-square)](https://dotnet.microsoft.com/)
 [![Platform](https://img.shields.io/badge/platform-Windows-1f1f1f?style=flat-square)](#)
 
+<img src=".github/assets/screenshot.png" alt="PyroInput main window showing a connected Steam Controller with live input">
+
 </div>
 
 ## About
