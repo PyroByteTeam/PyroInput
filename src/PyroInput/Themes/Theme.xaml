@@ -518,6 +518,9 @@
         </Setter>
     </Style>
 
+    <!-- Menus look up their separators by this key, not by the implicit style above -->
+    <Style x:Key="{x:Static MenuItem.SeparatorStyleKey}" TargetType="Separator" BasedOn="{StaticResource {x:Type Separator}}" />
+
     <Style TargetType="MenuItem">
         <Setter Property="Foreground" Value="{StaticResource Fg}" />
         <Setter Property="Cursor" Value="Hand" />
@@ -531,7 +534,7 @@
                                     <ColumnDefinition Width="20" />
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="14" />
+                                    <ColumnDefinition Width="20" /> <!-- mirrors the check column so content sits centered -->
                                 </Grid.ColumnDefinitions>
                                 <Path x:Name="check" Data="M0,4 L3.5,7.5 L10,0" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.6"
                                       VerticalAlignment="Center" Visibility="Hidden" />
