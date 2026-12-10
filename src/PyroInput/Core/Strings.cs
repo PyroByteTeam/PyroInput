@@ -179,8 +179,8 @@ public static class Strings
         ["VirtualOutputHint"] = ("Exactly what games see, after remapping and sensitivity.",
                                  "Ровно то, что видят игры, после раскладки и чувствительности."),
         ["Buttons"] = ("Buttons", "Кнопки"),
-        ["ButtonsLiveHint"] = ("Lights up while held. Touch-sensitive surfaces are listed too.",
-                               "Подсвечиваются при нажатии. Сенсорные поверхности тоже показаны."),
+        ["ButtonsLiveHint"] = ("Pressed inputs glow, touched surfaces brighten. Dashed buttons are on the back.",
+                               "Нажатые кнопки светятся, сенсорные поверхности подсвечиваются при касании. Пунктиром показаны задние кнопки."),
 
         // ---------- remap ----------
         ["ButtonsRemapHint"] = (

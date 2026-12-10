@@ -20,19 +20,6 @@
             <Setter Property="Margin" Value="0,0,0,14" />
         </Style>
 
-        <DataTemplate x:Key="ChipTemplate" DataType="{x:Type vm:ButtonRowViewModel}">
-            <Border x:Name="chip" Style="{StaticResource Pill}" Margin="0,0,6,6" Padding="10,4" Background="Transparent">
-                <TextBlock x:Name="t" Text="{Binding Name}" FontSize="11.5" Foreground="{StaticResource Muted}" />
-            </Border>
-            <DataTemplate.Triggers>
-                <DataTrigger Binding="{Binding IsPressed}" Value="True">
-                    <Setter TargetName="chip" Property="Background" Value="{StaticResource Fg}" />
-                    <Setter TargetName="chip" Property="BorderBrush" Value="{StaticResource Fg}" />
-                    <Setter TargetName="t" Property="Foreground" Value="{StaticResource Bg}" />
-                    <Setter TargetName="t" Property="FontWeight" Value="SemiBold" />
-                </DataTrigger>
-            </DataTemplate.Triggers>
-        </DataTemplate>
     </Window.Resources>
 
     <Border x:Name="Frame" Background="{StaticResource Bg}" BorderBrush="{StaticResource Line}" BorderThickness="1">
@@ -387,7 +374,20 @@
                             <TabItem Header="{v:Tr TabLive}">
                                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                                     <StackPanel>
-                                        <Grid>
+                                        <Border Style="{StaticResource CardBorder}">
+                                            <StackPanel>
+                                                <TextBlock Text="{v:Tr Buttons}" Style="{StaticResource SectionTitle}" />
+                                                <TextBlock Text="{v:Tr ButtonsLiveHint}" Style="{StaticResource Hint}" Margin="0,0,0,12" />
+                                                <v:ControllerView Height="380" MaxWidth="560" Family="{Binding Family}" Pressed="{Binding PressedButtons}"
+                                                                  LeftStickX="{Binding LeftStickX}" LeftStickY="{Binding LeftStickY}"
+                                                                  RightStickX="{Binding RightStickX}" RightStickY="{Binding RightStickY}"
+                                                                  LeftPadX="{Binding LeftPadX}" LeftPadY="{Binding LeftPadY}"
+                                                                  RightPadX="{Binding RightPadX}" RightPadY="{Binding RightPadY}"
+                                                                  LeftTrigger="{Binding LeftTrigger}" RightTrigger="{Binding RightTrigger}" />
+                                            </StackPanel>
+                                        </Border>
+
+                                        <Grid Margin="0,16,0,0">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="3*" />
                                                 <ColumnDefinition Width="16" />
@@ -482,20 +482,6 @@
                                                 </StackPanel>
                                             </Border>
                                         </Grid>
-
-                                        <Border Style="{StaticResource CardBorder}" Margin="0,16,0,0">
-                                            <StackPanel>
-                                                <TextBlock Text="{v:Tr Buttons}" Style="{StaticResource SectionTitle}" />
-                                                <TextBlock Text="{v:Tr ButtonsLiveHint}" Style="{StaticResource Hint}" Margin="0,0,0,12" />
-                                                <ItemsControl ItemsSource="{Binding Buttons}" ItemTemplate="{StaticResource ChipTemplate}">
-                                                    <ItemsControl.ItemsPanel>
-                                                        <ItemsPanelTemplate>
-                                                            <WrapPanel />
-                                                        </ItemsPanelTemplate>
-                                                    </ItemsControl.ItemsPanel>
-                                                </ItemsControl>
-                                            </StackPanel>
-                                        </Border>
                                     </StackPanel>
                                 </ScrollViewer>
                             </TabItem>

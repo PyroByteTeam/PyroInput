@@ -202,6 +202,7 @@ public sealed partial class ControllerViewModel : ObservableObject
 
     public string DevicePath => Endpoint.Path;
     public string ProfileKey => Endpoint.Key;
+    public ControllerFamily Family => Endpoint.Family;
     public bool IsTriton => Endpoint.Family == ControllerFamily.Triton;
     public bool IsOriginal => !IsTriton;
 
@@ -240,6 +241,7 @@ public sealed partial class ControllerViewModel : ObservableObject
     [ObservableProperty] public partial bool RightPadTouched { get; set; }
     [ObservableProperty] public partial double LeftTrigger { get; set; }
     [ObservableProperty] public partial double RightTrigger { get; set; }
+    [ObservableProperty] public partial SteamButtons PressedButtons { get; set; }
 
     [ObservableProperty] public partial double OutLeftX { get; set; }
     [ObservableProperty] public partial double OutLeftY { get; set; }
@@ -293,6 +295,7 @@ public sealed partial class ControllerViewModel : ObservableObject
         LeftPadTouched = raw.Has(SteamButtons.LeftPadTouch);
         RightPadTouched = raw.Has(SteamButtons.RightPadTouch);
         LeftTrigger = raw.LeftTrigger; RightTrigger = raw.RightTrigger;
+        PressedButtons = raw.Buttons;
         OutLeftX = o.LeftX; OutLeftY = o.LeftY; OutRightX = o.RightX; OutRightY = o.RightY;
         OutLeftTrigger = o.LeftTrigger; OutRightTrigger = o.RightTrigger;
         OutButtonsText = o.Buttons == XboxButtons.None ? "-" : o.Buttons.ToString().Replace(",", " ");
